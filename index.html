@@ -1,0 +1,2339 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RIKOS Brasa y Broaster | Carta digital y pedidos en Huacho</title>
+  <meta name="description" content="Carta digital de RIKOS Brasa y Broaster en Huacho: pollo a la brasa, broaster, alitas y combos. Arma tu pedido y envíalo por WhatsApp al 981 947 430." />
+  
+  <!-- Google Fonts: Plus Jakarta Sans & Fraunces para elegancia editorial -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Set único de íconos: Lucide (24px, trazo 1.5) -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  
+  <!-- Configuración de colores y tipografía personalizada -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            serif: ['"Fraunces"', 'serif'],
+          },
+          colors: {
+            brand: {
+              terracotta: '#F0262C',   // Rojo RIKOS (aclarado para fondo oscuro): acción principal
+              brick: '#B5161B',        // Rojo profundo RIKOS: superficies de acento (texto blanco encima)
+              amber: '#FFC14D',        // Llama: acentos y hover
+              charcoal: '#0B0908',     // Carbón profundo: secciones y barras
+              wood: '#221C19',         // Madera oscura: tarjetas y superficies
+              cream: '#141110',        // Carbón: fondo de la página
+              sand: '#342B26',         // Bordes sobre oscuro
+              ink: '#F3EADB'           // Crema: texto principal
+            }
+          },
+          boxShadow: {
+            'soft': '0 10px 30px -10px rgba(19, 16, 14, 0.08)',
+            'bento': '0 4px 20px -2px rgba(39, 31, 27, 0.06)',
+            'ember': '0 12px 28px -6px rgba(181, 22, 27, 0.35)'
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Activa los estados iniciales del motion solo si hay JS (sin parpadeo) -->
+  <script>document.documentElement.classList.add('js-motion');</script>
+  <link rel="icon" href="favicon.png" type="image/png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <meta name="theme-color" content="#141110" />
+  <meta property="og:title" content="RIKOS Brasa y Broaster | Carta digital" />
+  <meta property="og:description" content="Pollo a la brasa, broaster y alitas en Huacho. Arma tu pedido y envíalo por WhatsApp." />
+  <meta property="og:image" content="escenas/mesa-dia.webp" />
+  <meta property="og:logo" content="logo-rikos-512.webp" />
+
+  <style>
+    /* Utilidades refinadas para scrollbar y transiciones */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #141110;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #4A3D35;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #F0262C;
+    }
+
+    .rk-logo {
+      display: inline-flex; align-items: center; justify-content: center; flex: none;
+      width: 52px; height: 52px; border-radius: 9999px; object-fit: contain; background: #fff;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9), 0 6px 18px -6px rgba(0, 0, 0, 0.6);
+    }
+    .rk-logo.sm { width: 36px; height: 36px; }
+    .rk-logo.lg { width: 88px; height: 88px; }
+
+    /* Text Reveal Box: cortina roja que barre de izquierda a derecha mientras el texto sube */
+    .tr { position: relative; display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .1em; margin-bottom: -.1em; }
+    .tr__text { display: block; }
+    .js-motion .tr__text { transform: translateY(100%); }
+    .tr__curtain { position: absolute; inset: 0; background: var(--rocoto); transform: scaleX(0); transform-origin: left; pointer-events: none; }
+    .tr.is-done .tr__text { transform: none; }
+
+    .skip-film {
+      position: absolute; z-index: 7; right: clamp(16px, 2vw, 32px); top: clamp(16px, 2vw, 32px);
+      display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 9999px;
+      font-weight: 700; font-size: 0.875rem; color: #141110; background: #FFC14D;
+      box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.5);
+    }
+    .skip-film:hover { background: #F5EDE0; }
+    @media (max-width: 767px) { .skip-film { top: auto; bottom: 72px; right: 16px; } }
+    @media (hover: none), (pointer: coarse) { .pelicula.has-pick .skip-film { opacity: 0; pointer-events: none; } }
+
+    .glass-nav {
+      background: rgba(20, 17, 16, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    /* Textura sutil tipo papel artesanal / brasa */
+    .bg-grain {
+      background-image: radial-gradient(rgba(243, 234, 219, 0.035) 1px, transparent 0);
+      background-size: 20px 20px;
+    }
+
+    /* Ocultar scrollbar en pestañas móviles */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* ================================================================= */
+    /* MOTION SYSTEM — brasa, ají amarillo y rocoto                       */
+    /* ================================================================= */
+    :root {
+      --rocoto: #F0262C;
+      --aji: #FFC14D;
+      --chicha: #B5161B;
+      --carbon: #141110;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    }
+
+    /* Superficies del navegador con la paleta */
+    html { scrollbar-color: #4A3D35 #141110; accent-color: var(--rocoto); }
+    input, select, textarea { caret-color: var(--rocoto); }
+    :focus-visible { outline: 2px solid var(--rocoto); outline-offset: 3px; }
+    #ubicacion :focus-visible, .bg-brand-charcoal :focus-visible { outline-color: var(--aji); }
+
+    /* Feedback de presión: todo lo pulsable responde */
+    button, a[class*="rounded"] {
+      transition-property: color, background-color, border-color, box-shadow, opacity, transform !important;
+      transition-timing-function: var(--ease-out) !important;
+    }
+    button:active, a[class*="rounded"]:active { transform: scale(0.97); }
+
+    /* ---------- Text reveal: palabras que suben desde su máscara ---------- */
+    .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.14em; margin-bottom: -0.14em; }
+    .wi { display: inline-block; will-change: transform; }
+    .js-motion [data-reveal] .wi {
+      transform: translateY(108%) rotate(4deg);
+      transform-origin: 0 100%;
+      filter: blur(4px);
+      opacity: 0;
+      transition:
+        transform 900ms var(--ease-out),
+        filter 700ms var(--ease-out),
+        opacity 500ms var(--ease-out);
+      transition-delay: var(--d, 0ms);
+    }
+    .js-motion [data-reveal].is-in .wi { transform: none; filter: none; opacity: 1; }
+
+    /* Subrayado de ají que se "pinta" detrás de la frase destacada */
+    .hero-mark {
+      background-image: linear-gradient(var(--aji), var(--aji));
+      background-repeat: no-repeat;
+      background-position: 0 88%;
+      background-size: 100% 0.16em;
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+      padding: 0 0.06em;
+    }
+    .js-motion .hero-mark { background-size: 0% 0.16em; transition: background-size 900ms var(--ease-in-out) 950ms; }
+    .js-motion .is-in .hero-mark { background-size: 100% 0.16em; }
+
+    /* ---------- Mouse: brasa que sigue al cursor en el hero ---------- */
+    .ember-follow {
+      position: absolute; top: 0; left: 0;
+      width: 560px; height: 560px; margin: -280px 0 0 -280px;
+      border-radius: 9999px; pointer-events: none;
+      background: radial-gradient(circle, rgba(242, 165, 31, 0.22) 0%, rgba(181, 22, 27, 0.10) 38%, transparent 68%);
+      opacity: 0; transition: opacity 600ms var(--ease-out);
+      will-change: transform;
+    }
+    .ember-follow.is-on { opacity: 1; }
+
+    /* Brillo local en tarjetas oscuras y de la carta */
+    [data-glow] { position: relative; isolation: isolate; }
+    [data-glow]::before {
+      content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+      background: radial-gradient(380px circle at var(--gx, 50%) var(--gy, 50%), var(--glow, rgba(242, 165, 31, 0.16)), transparent 60%);
+      opacity: 0; transition: opacity 400ms ease;
+    }
+    [data-glow]:hover::before { opacity: 1; }
+    #menu-grid [data-glow] { --glow: rgba(181, 22, 27, 0.09); }
+
+    /* ---------- Cursor anillo con resorte ---------- */
+    .cursor-ring {
+      position: fixed; top: 0; left: 0; z-index: 60; pointer-events: none;
+      width: 34px; height: 34px; margin: -17px 0 0 -17px;
+      opacity: 0; transition: opacity 250ms ease;
+    }
+    .cursor-ring.is-on { opacity: 1; }
+    .cursor-ring span {
+      position: absolute; inset: 0; border-radius: 9999px;
+      border: 1.5px solid var(--rocoto);
+      transition: transform 260ms var(--ease-out), background-color 200ms ease, border-color 200ms ease;
+    }
+    .cursor-ring.is-hover span { transform: scale(1.7); background-color: rgba(242, 165, 31, 0.18); border-color: var(--aji); }
+    .cursor-ring.is-down span { transform: scale(0.8); }
+    .cursor-ring.is-hover.is-down span { transform: scale(1.45); }
+    .cursor-ring.on-dark span { border-color: var(--aji); }
+
+    /* Marcador del mapa: pulso de brasa en vez de rebote */
+    .marker-pulse { position: relative; }
+    .marker-pulse::after {
+      content: ""; position: absolute; inset: -4px; border-radius: 9999px;
+      border: 2px solid var(--aji); opacity: 0;
+      animation: ember-pulse 2.4s var(--ease-out) infinite;
+    }
+    @keyframes ember-pulse {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      100% { transform: scale(1.6); opacity: 0; }
+    }
+
+    @media (hover: none), (pointer: coarse) {
+      .cursor-ring, .ember-follow { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .js-motion [data-reveal] .wi { transform: none; filter: none; transition: opacity 300ms ease; }
+      .js-motion .hero-mark { transition: background-size 300ms ease; }
+      .cursor-ring, .ember-follow { display: none; }
+      .marker-pulse::after { animation: none; }
+      button:active, a[class*="rounded"]:active { transform: none; }
+    }
+
+    /* ================================================================= */
+    /* PELÍCULA DE SCROLL                                                 */
+    /* ================================================================= */
+    @property --cx { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
+    @property --cy { syntax: '<percentage>'; inherits: true; initial-value: 68%; }
+    @property --rx { syntax: '<percentage>'; inherits: true; initial-value: 14%; }
+    @property --ry { syntax: '<percentage>'; inherits: true; initial-value: 16%; }
+
+    .pelicula { position: relative; height: 100vh; height: 100svh; background: #141110; }
+    .pelicula.is-film { height: 1100vh; }
+    .film-sticky {
+      position: sticky; top: 0; height: 100vh; height: 100svh;
+      padding: 88px clamp(8px, 0.9vw, 16px) clamp(8px, 0.9vw, 16px);
+    }
+    .film-frame {
+      position: relative; width: 100%; height: 100%; overflow: hidden;
+      border-radius: clamp(16px, 1.6vw, 28px); background: #0B0908; box-shadow: 0 0 0 1px rgba(243, 234, 219, 0.06);
+      container-type: size; isolation: isolate;
+    }
+    .film-scenes { position: absolute; inset: -12px; will-change: transform; }
+    .scene { position: absolute; inset: 0; overflow: hidden; opacity: 0; }
+    .scene[data-scene-i="0"] { opacity: 1; }
+    .cover {
+      position: absolute; left: 50%; top: 50%;
+      width: max(100cqw + 24px, (100cqh + 24px) * 16 / 9); aspect-ratio: 16 / 9;
+      translate: calc(-50% + var(--pan, 0px)) -50%;
+      transition: translate 800ms var(--ease-in-out);
+      --cx: 50%; --cy: 68%; --rx: 14%; --ry: 16%;
+      transition-property: translate, --cx, --cy, --rx, --ry;
+    }
+    .cover-cuadro { transform-origin: 50.6% 47.5%; }
+    .layer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-drag: none; }
+
+    /* Día → noche, y solo el plato elegido iluminado */
+    .layer-night { opacity: 0; transition: opacity 700ms ease; }
+    .layer-lit {
+      opacity: 0; transition: opacity 500ms ease;
+      filter: brightness(1.12) saturate(1.1);
+      -webkit-mask-image: radial-gradient(ellipse var(--rx) var(--ry) at var(--cx) var(--cy), #000 45%, transparent 100%);
+      mask-image: radial-gradient(ellipse var(--rx) var(--ry) at var(--cx) var(--cy), #000 45%, transparent 100%);
+    }
+    .beam {
+      position: absolute; top: 0; left: var(--cx); width: calc(var(--rx) * 2.4); height: calc(var(--cy) + 6%);
+      translate: -50% 0; pointer-events: none; opacity: 0; transition: opacity 600ms ease;
+      clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%);
+      background: linear-gradient(to bottom, rgba(255, 214, 150, 0.05), rgba(255, 196, 110, 0.26) 45%, rgba(255, 180, 90, 0.12));
+      filter: blur(10px); mix-blend-mode: screen;
+    }
+    .cover.is-lit .layer-night, .cover.is-lit .layer-lit, .cover.is-lit .beam { opacity: 1; }
+
+    .plate {
+      position: absolute; left: var(--px); top: var(--py); width: var(--pw); height: var(--ph);
+      border-radius: 40%; background: transparent; cursor: pointer; z-index: 2;
+    }
+    .plate:focus-visible { outline: 2px solid var(--aji); outline-offset: 4px; }
+    .pelicula:not([data-scene="0"]) .plate { visibility: hidden; }
+
+    .film-shade {
+      position: absolute; inset: 0; pointer-events: none; z-index: 3;
+      background:
+        radial-gradient(ellipse 55% 60% at 0% 0%, rgba(19, 16, 14, 0.72), rgba(19, 16, 14, 0) 100%),
+        radial-gradient(ellipse 18% 55% at 100% 50%, rgba(19, 16, 14, 0.55), rgba(19, 16, 14, 0) 100%),
+        linear-gradient(to top, rgba(19, 16, 14, 0.82), rgba(19, 16, 14, 0) 42%),
+        linear-gradient(to bottom, rgba(19, 16, 14, 0.6), rgba(19, 16, 14, 0) 30%);
+    }
+
+    /* Textos */
+    .copy {
+      position: absolute; z-index: 4; color: #F5EDE0;
+      left: clamp(24px, 3.6vw, 64px); right: clamp(24px, 3.6vw, 64px); bottom: clamp(24px, 3.6vw, 56px);
+      display: flex; align-items: flex-end; justify-content: space-between; gap: 32px;
+      opacity: 0; visibility: hidden; pointer-events: none;
+    }
+    .copy-top { top: clamp(24px, 3.6vw, 56px); bottom: auto; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 16px; opacity: 1; visibility: visible; }
+    .copy-top, .copy-end, .copy-top *, .copy-end * { pointer-events: auto; }
+    .copy-end { flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 24px; }
+    .film-title {
+      font-family: 'Fraunces', serif; font-weight: 600; letter-spacing: -0.02em;
+      font-size: clamp(2.5rem, 5.6vw, 5.5rem); line-height: 1; max-width: 12ch; text-wrap: balance;
+      text-shadow: 0 2px 24px rgba(19, 16, 14, 0.45);
+    }
+    .film-title em, .film-title .hero-mark { font-style: italic; color: var(--aji); }
+    .copy-top .film-title { max-width: 14ch; }
+    .copy-top .hero-mark { background-image: linear-gradient(var(--chicha), var(--chicha)); }
+    .film-title .ln { display: block; }
+    .ln { display: block; overflow: hidden; padding-bottom: 0.08em; }
+    .ln > span { display: inline-block; }
+    .film-text { max-width: 34ch; font-size: clamp(0.875rem, 1.1vw, 1rem); line-height: 1.6; color: rgba(245, 237, 224, 0.85); text-align: right; }
+    .film-hint { font-size: clamp(0.875rem, 1.1vw, 1rem); color: #F5EDE0; max-width: 40ch; text-shadow: 0 1px 12px rgba(19, 16, 14, 0.9); }
+    .hint-touch { display: none; }
+    .film-cta, .film-ghost {
+      display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 24px; border-radius: 9999px;
+      font-weight: 600; font-size: 0.9375rem;
+    }
+    .film-cta { background: var(--rocoto); color: #141110; box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.45); }
+    .film-cta:hover { background: var(--aji); }
+    .film-ghost { color: #F5EDE0; border: 1px solid rgba(245, 237, 224, 0.35); }
+    .film-ghost:hover { background: rgba(245, 237, 224, 0.08); }
+    .film-actions { display: flex; flex-wrap: wrap; gap: 16px; }
+
+    /* Capítulos */
+    .chapters {
+      position: absolute; z-index: 5; right: clamp(16px, 2vw, 32px); top: 50%; translate: 0 -50%;
+      display: flex; flex-direction: column; gap: 8px; align-items: flex-end;
+    }
+    .chapters button {
+      display: flex; align-items: center; gap: 8px; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em;
+      color: rgba(245, 237, 224, 0.7); padding: 4px 0; transition: color 200ms ease; text-shadow: 0 1px 8px rgba(19, 16, 14, 0.8);
+    }
+    .chapters button::after {
+      content: ""; width: 16px; height: 2px; border-radius: 2px; background: currentColor;
+      transition: width 300ms var(--ease-out), background-color 200ms ease;
+    }
+    .chapters button:hover { color: #F5EDE0; }
+    .chapters button.is-active { color: #F5EDE0; }
+    .chapters button.is-active::after { width: 32px; background: var(--aji); }
+
+    .scroll-cue {
+      position: absolute; z-index: 4; left: 50%; bottom: 24px; translate: -50% 0;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      font-size: 0.75rem; font-weight: 600; color: rgba(245, 237, 224, 0.8);
+    }
+    .scroll-cue i, .scroll-cue svg { animation: cue 1.8s var(--ease-in-out) infinite; }
+    @keyframes cue { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+
+    /* Ficha */
+    .ficha {
+      position: absolute; z-index: 6; left: 0; top: 0; width: min(320px, calc(100cqw - 32px));
+      padding: 16px; border-radius: 16px; background: rgba(245, 237, 224, 0.97); color: var(--carbon);
+      box-shadow: 0 24px 48px -16px rgba(19, 16, 14, 0.55); pointer-events: none;
+      opacity: 0; scale: 0.96; transition: opacity 200ms var(--ease-out), scale 200ms var(--ease-out);
+      will-change: transform;
+    }
+    .ficha.is-on { opacity: 1; scale: 1; }
+    .ficha-badge { display: inline-block; font-size: 0.6875rem; font-weight: 700; color: var(--chicha); }
+    .ficha-name { font-family: 'Fraunces', serif; font-size: 1.25rem; font-weight: 700; line-height: 1.2; margin-top: 4px; }
+    .ficha-desc { font-size: 0.8125rem; line-height: 1.5; color: rgba(39, 31, 27, 0.75); margin-top: 8px; }
+    .ficha-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 16px; padding-top: 16px; border-top: 1px solid #E8DAC3; }
+    .ficha-price { font-family: 'Fraunces', serif; font-weight: 700; font-size: 1.125rem; }
+    .ficha-hint { font-size: 0.75rem; font-weight: 600; color: var(--chicha); }
+    .ficha-add { display: none; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 9999px; background: var(--rocoto); color: #141110; font-size: 0.8125rem; font-weight: 700; }
+    .ficha.is-added .ficha-hint { color: #047857; }
+
+    /* Chips táctiles */
+    .plate-chips {
+      position: absolute; z-index: 5; left: 16px; right: 16px; bottom: 16px;
+      display: none; gap: 8px; overflow-x: auto; scrollbar-width: none;
+    }
+    .plate-chips button {
+      flex: none; height: 40px; padding: 0 16px; border-radius: 9999px; font-size: 0.8125rem; font-weight: 600;
+      color: #F5EDE0; background: rgba(19, 16, 14, 0.55); border: 1px solid rgba(245, 237, 224, 0.3);
+      -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    }
+    .plate-chips button.is-active { background: var(--aji); color: var(--carbon); border-color: var(--aji); }
+    .pelicula:not([data-scene="0"]) .plate-chips { opacity: 0; pointer-events: none; }
+
+    @media (hover: none), (pointer: coarse) {
+      .hint-mouse, .ficha-hint { display: none; }
+      .hint-touch { display: inline; }
+      .plate-chips { display: flex; transition: opacity 300ms ease; }
+      .scroll-cue { display: none; }
+      .ficha { left: 16px; right: 16px; top: 16px; bottom: auto; width: auto; transform: none !important; }
+      .ficha.is-on { pointer-events: auto; }
+      .ficha-desc { display: none; }
+      .ficha-foot { margin-top: 12px; padding-top: 12px; }
+      .copy-top { transition: opacity 250ms ease; }
+      .pelicula.has-pick .copy-top { opacity: 0; pointer-events: none; }
+      .pelicula.has-pick .copy-top * { pointer-events: none; }
+      .ficha-add { display: inline-flex; }
+    }
+    @media (max-width: 767px) {
+      .chapters { display: none; }
+      .copy { flex-direction: column; align-items: flex-start; gap: 16px; bottom: 80px; }
+      .film-text { text-align: left; }
+      .copy-end { bottom: 32px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .cover, .layer-night, .layer-lit, .beam { transition-duration: 200ms; }
+      .scroll-cue i, .scroll-cue svg { animation: none; }
+    }
+
+    /* Imagen flotante del plato al pasar por "Añadir al Pedido" */
+    .dish-preview {
+      position: fixed; left: 0; top: 0; z-index: 55; pointer-events: none;
+      width: clamp(180px, 16vw, 240px); aspect-ratio: 1;
+      will-change: transform;
+    }
+    .dish-preview img {
+      width: 100%; height: 100%; object-fit: contain;
+      filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.55));
+      opacity: 0; transform: translateY(10px) scale(0.92) rotate(-4deg); transform-origin: 50% 100%;
+      transition: opacity 200ms var(--ease-out), transform 320ms var(--ease-out);
+    }
+    .dish-preview.is-on img { opacity: 1; transform: none; }
+    @media (hover: none), (pointer: coarse) { .dish-preview { display: none; } }
+    @media (prefers-reduced-motion: reduce) {
+      .dish-preview img { transform: none; transition: opacity 150ms ease; }
+    }
+
+    /* Foto de cada plato en la carta */
+    .dish-media {
+      position: relative; aspect-ratio: 16 / 10; margin: -24px -24px 24px;
+      overflow: hidden; background-color: #221C19; background-repeat: no-repeat;
+      display: grid; place-items: center; color: var(--aji);
+    }
+    .dish-media::after {
+      content: ""; position: absolute; inset: auto 0 0 0; height: 45%; pointer-events: none;
+      background: linear-gradient(to top, #141110, transparent);
+    }
+    .dish-media.is-empty {
+      background-image: radial-gradient(circle at 50% 45%, rgba(240, 38, 44, 0.28), transparent 60%);
+    }
+    .dish-media.is-empty i, .dish-media.is-empty svg { width: 48px; height: 48px; opacity: 0.8; }
+    .dish-media > img {
+      position: absolute; left: 6%; top: 2%; width: 88%; height: 100%; object-fit: contain; z-index: 1;
+      filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.55));
+      transition: transform 500ms var(--ease-out);
+    }
+    .dish-media.has-png { background-image: radial-gradient(circle at 50% 60%, rgba(255, 193, 77, 0.22), transparent 62%), linear-gradient(#2A221E, #181412) !important; background-size: auto !important; }
+    .dish-media.has-png i, .dish-media.has-png svg { display: none; }
+    .dish-cat {
+      position: absolute; left: 16px; top: 16px; z-index: 2;
+      padding: 4px 12px; border-radius: 9999px; font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+      color: var(--aji); background: rgba(20, 17, 16, 0.72);
+      -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      article:hover .dish-media.has-png > img { transform: translateY(-4px) scale(1.04); }
+    }
+  
+    #caja { position: relative; height: 420vh; background: #140c08; color: #F3EADB; }
+    #caja .caja-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+    #caja canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    #caja .caja-shade { position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(90deg, rgba(20,12,8,.92) 0%, rgba(20,12,8,.55) 32%, rgba(20,12,8,0) 55%); }
+    #caja .caja-copy { position: absolute; left: max(24px, 6vw); bottom: 14vh; width: min(30rem, 40vw); display: grid; }
+    #caja .caja-kicker { position: absolute; left: max(24px, 6vw); top: 104px; font-size: 13px; letter-spacing: .14em;
+      text-transform: uppercase; color: #FFC14D; font-weight: 700; }
+    #caja [data-beat] { grid-area: 1 / 1; opacity: 0; visibility: hidden; transform: translateY(18px);
+      transition: opacity .18s ease, transform .18s ease, visibility 0s linear .18s; }
+    #caja [data-beat].on { opacity: 1; visibility: visible; transform: none;
+      transition: opacity .5s cubic-bezier(.23,1,.32,1) .12s, transform .5s cubic-bezier(.23,1,.32,1) .12s, visibility 0s; }
+    #caja .caja-line { font-family: 'Fraunces', serif; font-weight: 700; font-size: clamp(2rem, 4.2vw, 3.6rem);
+      line-height: 1.05; letter-spacing: -.02em; text-wrap: balance; }
+    #caja .caja-sub { margin-top: 14px; color: rgba(243,234,219,.78); font-size: 17px; line-height: 1.5; max-width: 26rem; }
+    #caja .caja-price { margin-top: 18px; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+    #caja .caja-price strong { font-size: 32px; font-weight: 800; color: #fff; }
+    #caja .caja-price span { font-size: 13px; color: rgba(243,234,219,.65); }
+    #caja .caja-actions { margin-top: 22px; display: flex; gap: 12px; flex-wrap: wrap; }
+    #caja .caja-add { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 24px; border-radius: 9999px;
+      background: #B5161B; color: #fff; font-weight: 800; box-shadow: 0 10px 24px -8px rgba(0,0,0,.6);
+      transition: transform .16s cubic-bezier(.23,1,.32,1), background-color .2s ease; }
+    #caja .caja-add:hover { background: #C91A20; transform: translateY(-2px); }
+    #caja .caja-add:active { transform: scale(.97); }
+    #caja .caja-more { display: inline-flex; align-items: center; min-height: 52px; padding: 0 20px; border-radius: 9999px;
+      border: 1px solid rgba(243,234,219,.35); color: #F3EADB; font-weight: 700; transition: border-color .2s ease, transform .16s cubic-bezier(.23,1,.32,1); }
+    #caja .caja-more:hover { border-color: #FFC14D; }
+    #caja .caja-more:active { transform: scale(.97); }
+    #caja.is-still { height: auto; }
+    #caja.is-still .caja-stage { position: relative; height: 100vh; height: 100svh; }
+    @media (max-aspect-ratio: 5/4) {
+      #caja .caja-shade { background: linear-gradient(180deg, rgba(20,12,8,.95) 0%, rgba(20,12,8,.7) 30%, rgba(20,12,8,0) 50%, rgba(20,12,8,0) 70%, rgba(20,12,8,.9) 100%); }
+      #caja .caja-kicker { top: 84px; left: 20px; }
+      #caja .caja-copy { left: 20px; right: 20px; width: auto; top: 112px; bottom: auto; }
+      #caja .caja-line { font-size: clamp(30px, 5vw, 44px); }
+      #caja .caja-copy { max-width: 34rem; }
+      #caja .caja-sub { font-size: 15px; margin-top: 8px; }
+    }
+  
+    .flip { perspective: 1400px; }
+    .flip-inner { display: grid; height: 100%; transform-style: preserve-3d;
+      transition: transform .7s cubic-bezier(.77,0,.175,1); }
+    .flip.is-flipped .flip-inner { transform: rotateY(180deg); }
+    .flip-face { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+      display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
+    .flip-back { transform: rotateY(180deg); }
+    .flip-turn { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 9999px;
+      border: 1px solid #342B26; color: #F3EADB; font-size: 12px; font-weight: 700; background: #221C19;
+      transition: border-color .2s ease, transform .16s cubic-bezier(.23,1,.32,1); }
+    .flip-turn:hover { border-color: #FFC14D; }
+    .flip-turn:active { transform: scale(.97); }
+    .flip-turn svg { width: 16px; height: 16px; transition: transform .3s cubic-bezier(.23,1,.32,1); }
+    .flip-turn:hover svg { transform: rotate(-90deg); }
+    .flip-list { margin-top: 12px; display: grid; gap: 8px; }
+    .flip-list li { display: flex; gap: 10px; align-items: baseline; font-size: 14px; color: rgba(243,234,219,.88); }
+    .flip-list li::before { content: ''; flex: none; width: 6px; height: 6px; border-radius: 50%; background: #FFC14D; transform: translateY(-2px); }
+    @media (prefers-reduced-motion: reduce) {
+      .flip-inner { transition: none; transform: none !important; }
+      .flip-face { backface-visibility: visible; transition: opacity .2s ease; }
+      .flip-back { transform: none; opacity: 0; visibility: hidden; }
+      .flip.is-flipped .flip-back { opacity: 1; visibility: visible; }
+      .flip.is-flipped .flip-front { opacity: 0; visibility: hidden; }
+    }
+  
+    #pollo360 { background: #0B0908; color: #F3EADB; }
+    .p360-view { position: relative; aspect-ratio: 1; width: 100%; max-width: 560px; border-radius: 28px; overflow: hidden;
+      background: #1a0f0a; box-shadow: 0 30px 60px -30px rgba(0,0,0,.8); }
+    .p360-view canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; outline: none; }
+    .p360-view canvas:focus-visible { box-shadow: inset 0 0 0 3px #FFC14D; }
+    .p360-view.is-dragging canvas { cursor: grabbing; }
+    .p360-hint { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 14px; border-radius: 9999px; background: rgba(11,9,8,.78); color: #F3EADB; font-size: 13px; font-weight: 700;
+      pointer-events: none; white-space: nowrap; transition: opacity .3s ease, transform .3s cubic-bezier(.23,1,.32,1); }
+    .p360-hint.is-gone { opacity: 0; transform: translate(-50%, 6px); }
+    .p360-hint svg { width: 18px; height: 18px; }
+    .p360-add { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 24px; border-radius: 9999px;
+      background: #B5161B; color: #fff; font-weight: 800; box-shadow: 0 10px 24px -8px rgba(0,0,0,.6);
+      transition: transform .16s cubic-bezier(.23,1,.32,1), background-color .2s ease; }
+    .p360-add:hover { background: #C91A20; transform: translateY(-2px); }
+    .p360-add:active { transform: scale(.97); }
+    .p360-more { display: inline-flex; align-items: center; min-height: 52px; padding: 0 20px; border-radius: 9999px;
+      border: 1px solid rgba(243,234,219,.35); color: #F3EADB; font-weight: 700; transition: border-color .2s ease, transform .16s cubic-bezier(.23,1,.32,1); }
+    .p360-more:hover { border-color: #FFC14D; }
+    .p360-more:active { transform: scale(.97); }
+  </style>
+</head>
+<body class="bg-brand-cream text-brand-ink font-sans antialiased selection:bg-brand-terracotta selection:text-white overflow-x-hidden">
+
+  <!-- ===================================================================== -->
+  <!-- 1. NAVBAR FIJA CON GLASSMORPHISM SUTIL Y LOGO EMBLEMÁTICO DEL GALLO   -->
+  <!-- ===================================================================== -->
+  <header class="fixed top-0 inset-x-0 z-40 glass-nav border-b border-brand-sand transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+      
+      <!-- Identidad Visual: Logo Gallo en Círculo Blanco -->
+      <a href="#inicio" class="flex items-center gap-4 group focus:outline-none" aria-label="RIKOS Brasa y Broaster, inicio">
+        <img class="rk-logo transition-transform duration-300 group-hover:scale-105" src="logo-rikos.webp" srcset="logo-rikos.webp 256w, logo-rikos-512.webp 512w" sizes="64px" width="256" height="256" alt="" />
+        <div>
+          <span class="font-sans font-extrabold text-xl sm:text-2xl tracking-tight text-brand-ink block leading-none whitespace-nowrap">RIKOS</span>
+          <span class="text-[11px] font-semibold uppercase tracking-widest text-brand-terracotta mt-1 hidden sm:block">Brasa y Broaster</span>
+        </div>
+      </a>
+
+      <!-- Enlaces de Navegación Desktop -->
+      <nav class="hidden lg:flex items-center gap-8 text-sm font-medium text-brand-ink/80">
+        <a href="#inicio" class="hover:text-brand-terracotta transition-colors">Inicio</a>
+        <a href="#carta" class="hover:text-brand-terracotta transition-colors">Carta Digital</a>
+        <a href="#esencia" class="hover:text-brand-terracotta transition-colors">Nosotros</a>
+        <a href="#resenas" class="hover:text-brand-terracotta transition-colors">Reseñas</a>
+        <a href="#ubicacion" class="hover:text-brand-terracotta transition-colors">Ubicación</a>
+      </nav>
+
+      <!-- Acciones Derecha: QR Mesas + Botón Ver Pedido -->
+      <div class="flex items-center gap-2 sm:gap-4">
+        <button 
+          onclick="openQrModal()" 
+          title="Código QR para Mesas"
+          class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-brand-sand bg-transparent hover:bg-brand-charcoal/5 text-brand-ink text-xs font-semibold transition-all cursor-pointer">
+          <i data-lucide="qr-code" class="w-6 h-6 shrink-0 text-brand-terracotta" aria-hidden="true"></i>
+          <span>QR Mesa</span>
+        </button>
+
+        <button 
+          onclick="openCartDrawer()" aria-label="Ver pedido" 
+          class="relative inline-flex items-center gap-2 px-4 sm:px-6 py-2 rounded-xl bg-brand-terracotta hover:bg-brand-amber text-brand-cream text-sm font-semibold transition-all duration-300 shadow-soft cursor-pointer group">
+          <i data-lucide="shopping-bag" class="w-6 h-6 shrink-0" aria-hidden="true"></i>
+          <span class="whitespace-nowrap hidden sm:inline">Ver Pedido</span>
+          <span id="nav-cart-count" class="inline-flex items-center justify-center min-w-[22px] h-[22px] px-2 text-xs font-bold rounded-full bg-brand-cream text-brand-amber transition-colors">
+            0
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- 2. PELÍCULA DE SCROLL: DEL CARBÓN A TU MESA                            -->
+  <!-- Marco fijo; el scroll avanza las escenas. Imágenes en /escenas.        -->
+  <!-- ===================================================================== -->
+  <section id="inicio" class="pelicula" data-scene="0" aria-label="De la brasa a tu mesa">
+    <div class="film-sticky">
+      <div class="film-frame">
+
+        <div class="film-scenes">
+          <!-- Escena 0: la mesa interactiva (día → noche al pasar por un plato).
+               Los puntos de cada plato (--px, --py, --pw, --ph y data-cx/cy/rx/ry) están medidos sobre escenas/mesa-dia.webp:
+               si cambias esa imagen, vuelve a medirlos. -->
+          <div class="scene" data-scene-i="0">
+            <div class="cover cover-mesa">
+              <img class="layer" src="escenas/mesa-dia.webp" fetchpriority="high" decoding="async"
+                   alt="Mesa con pollo a la brasa en cuartos, papas fritas, ensalada, cremas y una jarra de chicha morada" />
+              <img class="layer layer-night" src="escenas/mesa-noche.webp" decoding="async" alt="" aria-hidden="true" />
+              <img class="layer layer-lit" src="escenas/mesa-dia.webp" decoding="async" alt="" aria-hidden="true" />
+              <div class="beam" aria-hidden="true"></div>
+
+              <button type="button" class="plate" data-plate="0" data-item="brasa-1"
+                      style="--px:20%;--py:56%;--pw:54%;--ph:42%" data-cx="47" data-cy="77" data-rx="26" data-ry="22"></button>
+              <button type="button" class="plate" data-plate="1" data-item="papas-familiar"
+                      style="--px:2%;--py:18%;--pw:42%;--ph:32%" data-cx="23" data-cy="34" data-rx="20" data-ry="17"></button>
+              <button type="button" class="plate" data-plate="2" data-item="cremas"
+                      style="--px:0%;--py:68%;--pw:14%;--ph:32%" data-cx="7" data-cy="86" data-rx="8" data-ry="15"></button>
+              <button type="button" class="plate" data-plate="3" data-item="bebida-chicha"
+                      style="--px:75%;--py:2%;--pw:24%;--ph:62%" data-cx="87" data-cy="34" data-rx="13" data-ry="32"></button>
+            </div>
+          </div>
+
+          <div class="scene" data-scene-i="1"><div class="cover"><img class="layer" src="escenas/s1-lena.webp" decoding="async" alt="Horno de ladrillo con la leña encendida y pollos dorándose" /></div></div>
+          <div class="scene" data-scene-i="2"><div class="cover"><img class="layer" src="escenas/s2-horno.webp" decoding="async" alt="Pollos a la brasa girando en los fierros sobre las brasas" /></div></div>
+          <div class="scene" data-scene-i="3"><div class="cover"><img class="layer" src="escenas/s3-broaster.webp" decoding="async" alt="Piezas de pollo broaster crocante en una canasta" /></div></div>
+          <div class="scene" data-scene-i="4"><div class="cover"><img class="layer" src="escenas/s4-corte.webp" decoding="async" alt="Cuarto de pollo a la brasa con papas fritas y ensalada" /></div></div>
+          <div class="scene" data-scene-i="5"><div class="cover"><img class="layer" src="escenas/s5-delivery.webp" decoding="async" alt="Broaster con papas, ensalada de col y gaseosa listo para servir" /></div></div>
+          <div class="scene" data-scene-i="6"><div class="cover"><img class="layer" src="escenas/s6-mesa.webp" decoding="async" alt="Pollo a la brasa con arroz chaufa, papas y cremas en la mesa" /></div></div>
+          <div class="scene" data-scene-i="7"><div class="cover cover-cuadro"><img class="layer" src="escenas/cierre-cuadro.webp" decoding="async" alt="Plato de pollo a la brasa con papas y ensalada" /></div></div>
+        </div>
+
+        <div class="film-shade" aria-hidden="true"></div>
+
+        <!-- Textos por escena -->
+        <div class="copy copy-top" data-copy="0">
+          <h1 id="hero-title" data-reveal="hero" class="film-title">Brasa y broaster, <span class="hero-mark italic">caliente en casa.</span></h1>
+          <p class="film-hint">
+            <span class="hint-mouse">Pasa el cursor sobre un plato. Haz clic para añadirlo a tu pedido.</span>
+            <span class="hint-touch">Toca un plato para ver su precio.</span>
+          </p>
+          <a href="#carta" class="film-cta">Ver la carta completa</a>
+        </div>
+
+        <div class="copy" data-copy="1">
+          <h2 class="film-title"><span class="ln"><span>Empieza</span></span> <span class="ln"><span><em>en la leña.</em></span></span></h2>
+          <p class="film-text"><span class="ln"><span>Desde 2017 encendemos el horno todos los días en Huacho.</span></span></p>
+        </div>
+        <div class="copy" data-copy="2">
+          <h2 class="film-title"><span class="ln"><span>Dorado</span></span> <span class="ln"><span><em>a la brasa.</em></span></span></h2>
+          <p class="film-text"><span class="ln"><span>Crocante por fuera, jugoso por dentro, como dicen nuestras reseñas.</span></span></p>
+        </div>
+        <div class="copy" data-copy="3">
+          <h2 class="film-title"><span class="ln"><span>Broaster</span></span> <span class="ln"><span><em>empanizado a mano.</em></span></span></h2>
+          <p class="film-text"><span class="ln"><span>Piezas y alitas fritas al momento en el local.</span></span></p>
+        </div>
+        <div class="copy" data-copy="4">
+          <h2 class="film-title"><span class="ln"><span>Recién</span></span> <span class="ln"><span><em>servido.</em></span></span></h2>
+          <p class="film-text"><span class="ln"><span>Papas fritas, ensalada fresca, arroz chaufa y cremas.</span></span></p>
+        </div>
+        <div class="copy" data-copy="5">
+          <h2 class="film-title"><span class="ln"><span>Listo</span></span> <span class="ln"><span><em>para tu casa.</em></span></span></h2>
+          <p class="film-text"><span class="ln"><span>Delivery en Huacho o recojo en el local. Pide por WhatsApp.</span></span></p>
+        </div>
+        <div class="copy" data-copy="6">
+          <h2 class="film-title"><span class="ln"><span>La mesa</span></span> <span class="ln"><span><em>es en Huacho.</em></span></span></h2>
+          <p class="film-text"><span class="ln"><span>Prolongación Moore A2, al costado del Hospital Regional. Todos los días, de 12:00 m. a 11:00 p.m.</span></span></p>
+        </div>
+        <div class="copy copy-end" data-copy="7">
+          <h2 class="film-title"><span class="ln"><span>Pasa</span></span> <span class="ln"><span><em>a la mesa.</em></span></span></h2>
+          <div class="film-actions">
+            <a href="#carta" class="film-cta">Ver la carta y pedir</a>
+            <a href="https://wa.me/51981947430?text=Hola%20RIKOS%2C%20quisiera%20hacer%20un%20pedido." target="_blank" rel="noopener noreferrer" class="film-ghost">
+              <i data-lucide="message-circle" class="w-6 h-6 shrink-0" aria-hidden="true"></i><span>Pedir por WhatsApp</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Índice de capítulos -->
+        <nav class="chapters" aria-label="Capítulos">
+          <button type="button" data-ch="0">La mesa</button>
+          <button type="button" data-ch="1">Leña</button>
+          <button type="button" data-ch="2">Brasa</button>
+          <button type="button" data-ch="3">Broaster</button>
+          <button type="button" data-ch="4">Servido</button>
+          <button type="button" data-ch="5">Delivery</button>
+          <button type="button" data-ch="6">Huacho</button>
+          <button type="button" data-ch="7">A la mesa</button>
+        </nav>
+
+        <a href="#carta" class="skip-film">Ir a la carta <i data-lucide="arrow-down" class="w-5 h-5 shrink-0" aria-hidden="true"></i></a>
+
+        <div class="scroll-cue" aria-hidden="true">
+          <span>Baja para ver cómo lo preparamos</span>
+          <i data-lucide="chevron-down" class="w-6 h-6 shrink-0"></i>
+        </div>
+
+        <!-- Selector de platos en pantallas táctiles -->
+        <div class="plate-chips" role="group" aria-label="Platos de la mesa">
+          <button type="button" data-chip="0">Pollo entero</button>
+          <button type="button" data-chip="1">Papas</button>
+          <button type="button" data-chip="2">Cremas</button>
+          <button type="button" data-chip="3">Chicha morada</button>
+        </div>
+
+        <!-- Ficha del plato -->
+        <div class="ficha" aria-live="polite">
+          <span class="ficha-badge"></span>
+          <p class="ficha-name"></p>
+          <p class="ficha-desc"></p>
+          <div class="ficha-foot">
+            <span class="ficha-price"></span>
+            <span class="ficha-hint">Clic para añadir</span>
+            <button type="button" class="ficha-add">
+              <i data-lucide="plus" class="w-6 h-6 shrink-0" aria-hidden="true"></i><span>Añadir al pedido</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 3. CARTA DIGITAL INTERACTIVA (PESTAÑAS, BUSCADOR Y NOTAS POR PLATO)   -->
+  <!-- ===================================================================== -->
+  <!-- La caja RIKOS se abre con el scroll: 12 fotogramas al óleo (caja/), pintados en caja.js -->
+  <section id="caja" aria-label="El Banquete Broaster sale de la caja">
+    <div class="caja-stage">
+      <canvas aria-hidden="true"></canvas>
+      <div class="caja-shade" aria-hidden="true"></div>
+      <p class="caja-kicker">La caja RIKOS</p>
+      <div class="caja-copy">
+        <div data-beat="0" class="on">
+          <p class="caja-line">Llega cerrada y caliente.</p>
+          <p class="caja-sub">Del horno a tu puerta en caja roja RIKOS, con delivery en Huacho.</p>
+        </div>
+        <div data-beat="1">
+          <p class="caja-line">Ábrela: broaster, alitas y papas.</p>
+          <p class="caja-sub">Piezas crocantes recién salidas de la freidora, arroz chaufa y vapor de verdad.</p>
+        </div>
+        <div data-beat="2">
+          <h2 class="caja-line">Banquete Broaster para compartir.</h2>
+          <p class="caja-sub">Broaster, alitas, papas fritas, arroz chaufa, ensalada y cremas en una sola caja.</p>
+          <p class="caja-price"><strong>S/ 69.00</strong><span>Último precio publicado</span></p>
+          <div class="caja-actions">
+            <button type="button" class="caja-add" onclick="addToCart('combo-banquete')"><i data-lucide="plus" class="w-5 h-5" aria-hidden="true"></i>Añadir el Banquete</button>
+            <a class="caja-more" href="#carta">Ver la carta</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pollo a la brasa en 360°: 16 cuadros al óleo (pollo360/), girados en pollo360.js -->
+  <section id="pollo360" class="py-16 lg:py-[120px]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-10 lg:gap-16 items-center">
+      <div class="lg:col-span-7 flex justify-center lg:justify-start">
+        <div class="p360-view" data-pollo360>
+          <canvas tabindex="0" role="slider" aria-label="Pollo a la brasa en 360 grados. Usa las flechas para girarlo." aria-valuemin="0" aria-valuemax="360" aria-valuenow="0"></canvas>
+          <span class="p360-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg>Arrastra para girarlo</span>
+        </div>
+      </div>
+      <div class="lg:col-span-5">
+        <p class="text-[13px] font-bold uppercase tracking-[.14em] text-brand-amber">Pollo a la brasa</p>
+        <h2 data-box class="mt-3 font-serif text-3xl sm:text-5xl font-bold tracking-tight text-balance text-white">Dorado por todos lados.</h2>
+        <p class="mt-4 text-white/75 text-base sm:text-lg leading-relaxed max-w-md">Gíralo y míralo como sale del horno: piel tostada y crocante por fuera, jugoso por dentro. Entero, medio, cuarto u octavo, con papas, ensalada y cremas.</p>
+        <p class="mt-5 text-sm text-brand-amber font-semibold">Precio por confirmar por WhatsApp</p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <button type="button" class="p360-add" onclick="addToCart('brasa-1')"><i data-lucide="plus" class="w-5 h-5" aria-hidden="true"></i>Pedir 1 pollo entero</button>
+          <a class="p360-more" href="#carta" onclick="if (typeof setCategory === 'function') setCategory('brasa')">Ver medio, ¼ y ⅛</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="carta" class="py-16 lg:py-[120px] bg-brand-wood border-y border-brand-sand">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <!-- Banner de la Carta -->
+      <div class="relative rounded-3xl overflow-hidden mb-8 min-h-[280px] lg:min-h-[360px] flex items-end">
+        <img src="escenas/s2-horno.webp" alt="Pollos dorándose en los fierros sobre las brasas" loading="lazy" decoding="async" class="absolute inset-0 w-full h-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-r from-black/85 via-black/55 to-black/10"></div>
+        <div class="relative p-6 sm:p-10 lg:p-12 max-w-2xl">
+          <h2 data-box class="font-serif text-3xl sm:text-5xl font-bold tracking-tight text-balance text-white">
+            Nuestra Carta Digital
+          </h2>
+          <p class="text-sm sm:text-base text-white/85 mt-4 max-w-xl">
+            Elige tus platos y cantidades, agrega tus notas (pecho o pierna, salsas, cremas aparte) y envía el pedido listo a nuestro WhatsApp.
+          </p>
+        </div>
+      </div>
+
+      <!-- Buscador -->
+      <div class="flex justify-end mb-8">
+        <!-- Buscador rápido -->
+        <div class="relative w-full md:w-80">
+          <input 
+            type="text" 
+            id="menu-search" 
+            oninput="filterMenu()"
+            placeholder="Buscar pollo, broaster, alitas..." 
+            class="w-full pl-12 pr-4 py-4 rounded-2xl bg-brand-cream border border-brand-sand text-sm text-brand-ink placeholder:text-brand-ink/45 focus:outline-none focus:border-brand-terracotta transition-colors"
+          />
+          <i data-lucide="search" class="w-6 h-6 shrink-0 text-brand-ink/45 absolute left-4 top-1/2 -translate-y-1/2" aria-hidden="true"></i>
+        </div>
+      </div>
+
+      <!-- Barra de Pestañas de Categorías -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-4 mb-8 border-b border-brand-sand">
+        <button onclick="setCategory('all')" data-cat="all" class="cat-tab inline-flex items-center gap-2 active px-6 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all bg-brand-amber text-brand-cream shadow-sm cursor-pointer">
+          <i data-lucide="layout-grid" class="w-6 h-6 shrink-0" aria-hidden="true"></i><span>Todos los Platos</span>
+        </button>
+        <button onclick="setCategory('brasa')" data-cat="brasa" class="cat-tab inline-flex items-center gap-2 px-6 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all bg-brand-cream text-brand-ink/75 hover:bg-brand-sand/70 cursor-pointer">
+          <i data-lucide="flame" class="w-6 h-6 shrink-0" aria-hidden="true"></i><span>Pollo a la brasa</span>
+        </button>
+        <button onclick="setCategory('broaster')" data-cat="broaster" class="cat-tab inline-flex items-center gap-2 px-6 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all bg-brand-cream text-brand-ink/75 hover:bg-brand-sand/70 cursor-pointer">
+          <i data-lucide="drumstick" class="w-6 h-6 shrink-0" aria-hidden="true"></i><span>Broaster y alitas</span>
+        </button>
+        <button onclick="setCategory('combos')" data-cat="combos" class="cat-tab inline-flex items-center gap-2 px-6 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all bg-brand-cream text-brand-ink/75 hover:bg-brand-sand/70 cursor-pointer">
+          <i data-lucide="sparkles" class="w-6 h-6 shrink-0" aria-hidden="true"></i><span>Combos y banquetes</span>
+        </button>
+        <button onclick="setCategory('extras')" data-cat="extras" class="cat-tab inline-flex items-center gap-2 px-6 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all bg-brand-cream text-brand-ink/75 hover:bg-brand-sand/70 cursor-pointer">
+          <i data-lucide="utensils" class="w-6 h-6 shrink-0" aria-hidden="true"></i><span>Acompañamientos</span>
+        </button>
+        <button onclick="setCategory('bebidas')" data-cat="bebidas" class="cat-tab inline-flex items-center gap-2 px-6 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all bg-brand-cream text-brand-ink/75 hover:bg-brand-sand/70 cursor-pointer">
+          <i data-lucide="cup-soda" class="w-6 h-6 shrink-0" aria-hidden="true"></i><span>Bebidas</span>
+        </button>
+        </div>
+
+      <!-- Nota informativa sobre Brasas -->
+      <div class="mb-8 p-4 rounded-2xl bg-brand-cream border border-brand-sand flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <span class="w-8 h-8 rounded-xl bg-brand-terracotta/15 text-brand-terracotta flex items-center justify-center shrink-0"><i data-lucide="check" class="w-6 h-6 shrink-0" aria-hidden="true"></i></span>
+          <p class="text-xs sm:text-sm text-brand-ink/80">
+            <strong class="text-brand-ink">Precios «por confirmar»:</strong> te los confirmamos por WhatsApp al recibir tu pedido, junto con el costo del delivery.
+          </p>
+        </div>
+        <span class="text-xs font-semibold text-brand-terracotta shrink-0">Todos los días: 12:00 m. – 11:00 p.m.</span>
+      </div>
+
+      <!-- Grid Dinámico de Productos -->
+      <div id="menu-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Renderizado dinámicamente vía JavaScript -->
+      </div>
+
+      <!-- Estado vacío si no hay resultados en búsqueda -->
+      <div id="menu-empty" class="hidden text-center py-16 bg-brand-cream rounded-3xl border border-brand-sand">
+        <p class="font-serif text-xl font-bold text-brand-ink">No encontramos platos con ese término</p>
+        <p class="text-sm text-brand-ink/65 mt-2">Intenta buscar otra especialidad o explora todas las categorías.</p>
+        <button onclick="resetFilters()" class="mt-4 px-6 py-2 rounded-xl bg-brand-terracotta text-brand-cream text-sm font-semibold cursor-pointer">
+          Ver toda la carta
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 5. SECCIÓN BENTO GRID: NUESTRA ESENCIA & EXPERIENCIA                  -->
+  <!-- ===================================================================== -->
+  <section id="esencia" class="py-16 lg:py-[120px] bg-brand-cream bg-grain">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <!-- QUIÉNES SOMOS -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center mb-16 lg:mb-24">
+        <div class="lg:col-span-5">
+          <h2 data-box class="font-serif text-3xl sm:text-5xl font-bold tracking-tight text-balance text-brand-ink">Quiénes somos</h2>
+          <p class="text-base sm:text-lg text-brand-ink/85 mt-6 leading-relaxed">
+            Somos <strong class="text-brand-ink">RIKOS Brasa y Broaster</strong>, una pollería de Huacho en la Prolongación Moore, al costado del Hospital Regional. En julio de 2026 cumplimos 9 años.
+          </p>
+          <p class="text-sm sm:text-base text-brand-ink/70 mt-4 leading-relaxed">
+            Hacemos pollo a la brasa y, desde hace 6 años, pollo broaster y alitas empanizados a mano en el local. Lo sirves con papas fritas, arroz chaufa, ensalada y nuestras cremas: en el local, para recoger o con delivery en nuestras cajas rojas.
+          </p>
+          <ul class="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <li class="flex items-start gap-4"><span class="w-12 h-12 rounded-2xl bg-brand-terracotta/15 text-brand-amber flex items-center justify-center shrink-0"><i data-lucide="flame" class="w-6 h-6 shrink-0" aria-hidden="true"></i></span>
+              <span class="text-sm text-brand-ink/75 leading-relaxed"><strong class="block text-brand-ink font-semibold">Brasa y broaster</strong>Las dos cocinas en un solo pedido.</span></li>
+            <li class="flex items-start gap-4"><span class="w-12 h-12 rounded-2xl bg-brand-terracotta/15 text-brand-amber flex items-center justify-center shrink-0"><i data-lucide="star" class="w-6 h-6 shrink-0" aria-hidden="true"></i></span>
+              <span class="text-sm text-brand-ink/75 leading-relaxed"><strong class="block text-brand-ink font-semibold">4,5 en Google</strong>Con 73 reseñas de clientes de Huacho.</span></li>
+            <li class="flex items-start gap-4"><span class="w-12 h-12 rounded-2xl bg-brand-terracotta/15 text-brand-amber flex items-center justify-center shrink-0"><i data-lucide="clock" class="w-6 h-6 shrink-0" aria-hidden="true"></i></span>
+              <span class="text-sm text-brand-ink/75 leading-relaxed"><strong class="block text-brand-ink font-semibold">Abiertos todos los días</strong>De 12:00 m. a 11:00 p.m.</span></li>
+            <li class="flex items-start gap-4"><span class="w-12 h-12 rounded-2xl bg-brand-terracotta/15 text-brand-amber flex items-center justify-center shrink-0"><i data-lucide="bike" class="w-6 h-6 shrink-0" aria-hidden="true"></i></span>
+              <span class="text-sm text-brand-ink/75 leading-relaxed"><strong class="block text-brand-ink font-semibold">Delivery y recojo</strong>Pide por WhatsApp o por Llamafood.</span></li>
+          </ul>
+        </div>
+        <div class="lg:col-span-7 grid grid-cols-2 gap-4 lg:gap-6">
+          <figure class="row-span-2 aspect-[3/4] lg:aspect-auto relative rounded-3xl overflow-hidden bg-brand-wood">
+            <img src="escenas/s5-delivery.webp" alt="Broaster con papas fritas y ensalada de col" loading="lazy" decoding="async" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 hover:scale-105" />
+            <figcaption class="absolute inset-x-0 bottom-0 p-4 sm:p-6 pt-16 bg-gradient-to-t from-black/80 to-transparent text-sm font-semibold text-white">Broaster recién frito</figcaption>
+          </figure>
+          <figure class="aspect-[4/3] relative rounded-3xl overflow-hidden bg-brand-wood">
+            <img src="escenas/s3-broaster.webp" alt="Canasta de piezas de pollo broaster" loading="lazy" decoding="async" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 hover:scale-105" />
+            <figcaption class="absolute inset-x-0 bottom-0 p-4 sm:p-6 pt-16 bg-gradient-to-t from-black/80 to-transparent text-sm font-semibold text-white">Empanizado a mano</figcaption>
+          </figure>
+          <figure class="aspect-[4/3] relative rounded-3xl overflow-hidden bg-brand-wood">
+            <img src="escenas/s2-horno.webp" alt="Pollos dorándose sobre las brasas" loading="lazy" decoding="async" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 hover:scale-105" />
+            <figcaption class="absolute inset-x-0 bottom-0 p-4 sm:p-6 pt-16 bg-gradient-to-t from-black/80 to-transparent text-sm font-semibold text-white">Dorado a la brasa</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <h3 data-box class="font-serif text-2xl sm:text-3xl font-bold text-brand-ink mb-8">Lo que nos hace distintos</h3>
+
+      <!-- Bento Grid Asimétrico -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+        
+        <!-- Tarjeta 1: Sazón al Carbón (Grande 7 cols) -->
+        <div data-glow class="md:col-span-7 bg-brand-charcoal text-white rounded-3xl p-8 sm:p-10 shadow-bento border border-brand-wood flex flex-col justify-between relative overflow-hidden">
+          <img src="escenas/s1-lena.webp" alt="" aria-hidden="true" loading="lazy" class="absolute inset-0 w-full h-full object-cover opacity-50 pointer-events-none" style="z-index:-2" />
+          <div class="absolute inset-0 bg-gradient-to-r from-brand-charcoal via-brand-charcoal/80 to-brand-charcoal/30 pointer-events-none" style="z-index:-2"></div>
+          <div>
+            <div class="w-12 h-12 rounded-2xl bg-brand-terracotta/20 border border-brand-terracotta/40 flex items-center justify-center text-brand-amber mb-6">
+              <i data-lucide="flame" class="w-6 h-6 shrink-0" aria-hidden="true"></i>
+            </div>
+            <h3 class="font-serif text-2xl sm:text-3xl font-bold text-white">Crocante por fuera, jugoso por dentro</h3>
+            <p class="text-sm sm:text-base text-white/75 mt-4 leading-relaxed max-w-xl">
+              Así describen nuestro pollo en Google. Lo doramos a la brasa en el horno y freímos el broaster al momento, para que llegue caliente a tu mesa.
+            </p>
+          </div>
+          <div class="mt-8 pt-6 border-t border-white/10 flex flex-wrap gap-4">
+            <span class="px-4 py-2 rounded-full bg-white/10 text-xs font-medium text-brand-amber">Desde 2017 en Huacho</span>
+            <span class="px-4 py-2 rounded-full bg-white/10 text-xs font-medium text-white/80">Broaster empanizado a mano</span>
+            <span class="px-4 py-2 rounded-full bg-white/10 text-xs font-medium text-white/80">Cajas rojas para delivery</span>
+          </div>
+        </div>
+
+        <!-- Tarjeta 2: Cremas Caseras (5 cols) -->
+        <div class="md:col-span-5 bg-brand-wood rounded-3xl p-8 sm:p-10 shadow-bento border border-brand-sand flex flex-col justify-between">
+          <div>
+            <div class="w-12 h-12 rounded-2xl bg-brand-terracotta/10 flex items-center justify-center text-brand-terracotta mb-6">
+              <i data-lucide="sparkles" class="w-6 h-6 shrink-0" aria-hidden="true"></i>
+            </div>
+            <h3 class="font-serif text-2xl font-bold text-brand-ink">Cremas y salsas</h3>
+            <p class="text-sm text-brand-ink/70 mt-4 leading-relaxed">
+              Cremas para el pollo a la brasa y salsas para las alitas. Elige tus favoritas en la nota de cada plato y te las mandamos con tu pedido.
+            </p>
+          </div>
+          <div class="mt-6 p-4 rounded-2xl bg-brand-cream border border-brand-sand">
+            <p class="text-xs font-semibold text-brand-ink">Tip de pedido:</p>
+            <p class="text-xs text-brand-ink/70 mt-0">Escribe «cremas aparte» o la salsa que quieres en la nota de cada plato.</p>
+          </div>
+        </div>
+
+        <!-- Tarjeta 3: Trabaja con nosotros (6 cols) -->
+        <div class="md:col-span-6 bg-brand-wood rounded-3xl p-8 sm:p-10 shadow-bento border border-brand-sand flex flex-col justify-between">
+          <div>
+            <div class="w-12 h-12 rounded-2xl bg-brand-terracotta/10 flex items-center justify-center text-brand-terracotta mb-6">
+              <i data-lucide="briefcase" class="w-6 h-6 shrink-0" aria-hidden="true"></i>
+            </div>
+            <h3 class="font-serif text-2xl font-bold text-brand-ink">Trabaja con nosotros</h3>
+            <p class="text-sm text-brand-ink/70 mt-2 leading-relaxed">Buscamos mozo o moza y ayudante de cocina. Envíanos tu CV por WhatsApp y te contactamos.</p>
+          </div>
+          <div class="mt-6">
+            <a href="https://wa.me/51981947430?text=Hola%20RIKOS%2C%20quiero%20postular%20al%20puesto%20de%20" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-6 py-4 rounded-2xl bg-brand-terracotta hover:bg-brand-amber text-brand-cream font-semibold text-sm transition-colors">
+              <i data-lucide="send" class="w-6 h-6 shrink-0" aria-hidden="true"></i><span>Enviar mi CV por WhatsApp</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Tarjeta 4: Ubicación Céntrica (6 cols) -->
+        <div class="md:col-span-6 bg-brand-brick text-white rounded-3xl p-8 sm:p-10 shadow-2xl flex flex-col justify-between relative overflow-hidden">
+          <div class="absolute -bottom-10 -right-10 w-44 h-44 rounded-full bg-brand-brick/50 blur-xl pointer-events-none"></div>
+          <div>
+            <div class="w-12 h-12 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center text-white mb-6">
+              <i data-lucide="map-pin" class="w-6 h-6 shrink-0" aria-hidden="true"></i>
+            </div>
+            <h3 class="font-serif text-2xl font-bold text-white">Al costado del Hospital Regional</h3>
+            <p class="text-sm text-white/90 mt-2 leading-relaxed">
+              Estamos en la <strong>Prolongación Moore A2, Huacho</strong>, <strong>al costado del Hospital Regional</strong>. Ven a comer en familia o recoge tu pedido al paso.
+            </p>
+          </div>
+          <div class="mt-6 pt-6 border-t border-white/20 flex items-center justify-between gap-4">
+            <span class="text-xs font-semibold text-white/90">Abierto de Lunes a Domingo</span>
+            <a href="#ubicacion" class="inline-flex items-center gap-2 text-sm font-bold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">
+              <span>Cómo llegar</span>
+              <i data-lucide="arrow-right" class="w-6 h-6 shrink-0" aria-hidden="true"></i>
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- GALERÍA REAL: FOTOS DE PRODUCTO Y COCINA (se muestra sola al haberlas) -->
+  <!-- Coloca las fotos en /fotos con estos nombres. Guía: fotos/GUIA-FOTOS.md -->
+  <!-- ===================================================================== -->
+  <section id="galeria" class="py-16 lg:py-[120px] bg-brand-charcoal text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <h2 data-box class="font-serif text-3xl sm:text-5xl font-bold tracking-tight text-balance text-white max-w-2xl">De la brasa a tu mesa</h2>
+      <p class="mt-3 text-white/70 text-sm">Nuestros platos, del horno a la caja.</p>
+      <div class="mt-8 lg:mt-16 grid grid-cols-1 md:grid-cols-12 gap-4 lg:gap-6">
+        <figure class="md:col-span-7 aspect-[4/3] rounded-3xl overflow-hidden bg-brand-wood">
+          <img src="escenas/s4-corte.webp" alt="Cuarto de pollo a la brasa con papas y ensalada" loading="lazy" decoding="async" onerror="this.closest('figure').remove()" class="w-full h-full object-cover" />
+        </figure>
+        <figure class="md:col-span-5 aspect-[4/3] md:aspect-auto rounded-3xl overflow-hidden bg-brand-wood">
+          <img src="escenas/s1-lena.webp" alt="Pollos en el horno de leña" loading="lazy" decoding="async" onerror="this.closest('figure').remove()" class="w-full h-full object-cover" />
+        </figure>
+        <figure class="md:col-span-4 aspect-square rounded-3xl overflow-hidden bg-brand-wood">
+          <img src="escenas/s6-mesa.webp" alt="Pollo a la brasa con arroz chaufa y papas" loading="lazy" decoding="async" onerror="this.closest('figure').remove()" class="w-full h-full object-cover" />
+        </figure>
+        <figure class="md:col-span-4 aspect-square rounded-3xl overflow-hidden bg-brand-wood">
+          <img src="escenas/s3-broaster.webp" alt="Canasta de pollo broaster" loading="lazy" decoding="async" onerror="this.closest('figure').remove()" class="w-full h-full object-cover" />
+        </figure>
+        <figure class="md:col-span-4 aspect-square rounded-3xl overflow-hidden bg-brand-wood">
+          <img src="escenas/s5-delivery.webp" alt="Broaster con papas y gaseosa" loading="lazy" decoding="async" onerror="this.closest('figure').remove()" class="w-full h-full object-cover" />
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 6. RESEÑAS REALES DE CLIENTES (4,5 EN GOOGLE, 73 RESEÑAS)            -->
+  <!-- ===================================================================== -->
+  <section id="resenas" class="py-16 lg:py-[120px] bg-brand-wood border-t border-brand-sand">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+        <h2 data-box class="font-serif text-3xl sm:text-5xl font-bold tracking-tight text-balance text-brand-ink mt-2">Lo que dicen nuestros clientes</h2>
+        <a href="https://www.google.com/maps/place/RIKOS+BRASA+Y+BROASTER/@-11.1156473,-77.605945,17z" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-4 px-6 py-4 rounded-2xl bg-brand-cream border border-brand-sand hover:border-brand-terracotta/50">
+          <div class="text-3xl font-serif font-bold text-brand-ink">4,5</div>
+          <div>
+            <div class="flex items-center text-brand-terracotta"><i data-lucide="star" class="w-6 h-6 shrink-0 fill-current" aria-hidden="true"></i><i data-lucide="star" class="w-6 h-6 shrink-0 fill-current" aria-hidden="true"></i><i data-lucide="star" class="w-6 h-6 shrink-0 fill-current" aria-hidden="true"></i><i data-lucide="star" class="w-6 h-6 shrink-0 fill-current" aria-hidden="true"></i><i data-lucide="star-half" class="w-6 h-6 shrink-0 fill-current" aria-hidden="true"></i></div>
+            <p class="text-xs text-brand-ink/65 font-medium">73 reseñas en Google</p>
+          </div>
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <article class="p-8 rounded-3xl bg-brand-cream border border-brand-sand flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="flex text-brand-terracotta"><i data-lucide="star" class="w-6 h-6 shrink-0 fill-current" aria-hidden="true"></i><i data-lucide="star" class="w-6 h-6 shrink-0 fill-current" aria-hidden="true"></i><i data-lucide="star" class="w-6 h-6 shrink-0 fill-current" aria-hidden="true"></i><i data-lucide="star" class="w-6 h-6 shrink-0 fill-current" aria-hidden="true"></i><i data-lucide="star" class="w-6 h-6 shrink-0 fill-current" aria-hidden="true"></i></span>
+              <span class="text-xs text-brand-ink/45 font-medium">Reseña en Google</span>
+            </div>
+            <p class="text-sm text-brand-ink/85 leading-relaxed italic">"Excelente atención, muy riko el pollo, crocante por fuera, jugoso por dentro."</p>
+          </div>
+          <p class="mt-6 pt-4 border-t border-brand-sand text-xs font-bold text-brand-ink">Cliente en Google · 5 estrellas</p>
+        </article>
+        <article class="p-8 rounded-3xl bg-brand-cream border border-brand-sand flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="flex text-brand-terracotta"><i data-lucide="star" class="w-6 h-6 shrink-0 fill-current" aria-hidden="true"></i><i data-lucide="star" class="w-6 h-6 shrink-0 fill-current" aria-hidden="true"></i><i data-lucide="star" class="w-6 h-6 shrink-0 fill-current" aria-hidden="true"></i><i data-lucide="star" class="w-6 h-6 shrink-0 fill-current" aria-hidden="true"></i><i data-lucide="star" class="w-6 h-6 shrink-0 fill-current" aria-hidden="true"></i></span>
+              <span class="text-xs text-brand-ink/45 font-medium">Reseña en Google</span>
+            </div>
+            <p class="text-sm text-brand-ink/85 leading-relaxed italic">"Todo muy fresco y limpio. Muy buena sazón y un ambiente agradable."</p>
+          </div>
+          <p class="mt-6 pt-4 border-t border-brand-sand text-xs font-bold text-brand-ink">Cliente en Google · 5 estrellas</p>
+        </article>
+        <article class="p-8 rounded-3xl bg-brand-cream border border-brand-sand flex flex-col justify-between">
+          <div>
+            <div class="w-12 h-12 rounded-2xl bg-brand-terracotta/15 text-brand-amber flex items-center justify-center mb-4"><i data-lucide="message-square-heart" class="w-6 h-6 shrink-0" aria-hidden="true"></i></div>
+            <h3 class="font-serif text-xl font-bold text-brand-ink">Lo que más mencionan</h3>
+            <div class="mt-4 flex flex-wrap gap-2">
+              <span class="px-4 py-2 rounded-xl bg-brand-wood border border-brand-sand text-xs font-bold text-brand-ink">Las papas</span><span class="px-4 py-2 rounded-xl bg-brand-wood border border-brand-sand text-xs font-bold text-brand-ink">El pollo a la brasa</span><span class="px-4 py-2 rounded-xl bg-brand-wood border border-brand-sand text-xs font-bold text-brand-ink">El chaufa</span><span class="px-4 py-2 rounded-xl bg-brand-wood border border-brand-sand text-xs font-bold text-brand-ink">Todo fresco</span>
+            </div>
+          </div>
+          <p class="mt-6 pt-4 border-t border-brand-sand text-xs text-brand-ink/65">Según las 73 reseñas en Google.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 7. UBICACIÓN, HORARIOS Y FOOTER                                       -->
+  <!-- ===================================================================== -->
+  <section id="ubicacion" class="py-16 lg:py-[120px] bg-brand-charcoal text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        
+        <!-- Información de Contacto y Horarios -->
+        <div class="lg:col-span-6 space-y-6">
+          <h2 data-box class="font-serif text-3xl sm:text-5xl font-bold tracking-tight text-balance text-white">
+            Te esperamos en la Prolongación Moore
+          </h2>
+          <p class="text-sm sm:text-base text-white/70 leading-relaxed">
+            Come en el local, recoge tu pedido al paso o pídelo con delivery en Huacho. La zona y el costo del delivery te los confirmamos por WhatsApp.
+          </p>
+
+          <div class="space-y-4 pt-2">
+            <!-- Dirección -->
+            <div class="flex items-start gap-4 p-4 rounded-2xl bg-brand-wood border border-white/10">
+              <div class="w-10 h-10 rounded-xl bg-brand-terracotta/20 text-brand-amber flex items-center justify-center shrink-0 mt-0">
+                <i data-lucide="map-pin" class="w-6 h-6 shrink-0" aria-hidden="true"></i>
+              </div>
+              <div>
+                <h3 class="text-sm font-bold text-white">Dirección del Local</h3>
+                <p class="text-sm text-white/80 mt-0">Prolongación Moore A2, Huacho</p>
+                <p class="text-xs text-brand-amber font-medium mt-2">Referencia: al costado del Hospital Regional</p>
+              </div>
+            </div>
+
+            <!-- Horario -->
+            <div class="flex items-start gap-4 p-4 rounded-2xl bg-brand-wood border border-white/10">
+              <div class="w-10 h-10 rounded-xl bg-brand-terracotta/20 text-brand-amber flex items-center justify-center shrink-0 mt-0">
+                <i data-lucide="clock" class="w-6 h-6 shrink-0" aria-hidden="true"></i>
+              </div>
+              <div>
+                <h3 class="text-sm font-bold text-white">Horario de Atención</h3>
+                <p class="text-sm text-white/80 mt-0">Todos los días (Lunes a Domingo)</p>
+                <p class="text-xs text-emerald-400 font-semibold mt-2">12:00 m. a 11:00 p.m.</p>
+              </div>
+            </div>
+
+            <!-- Teléfono / WhatsApp -->
+            <div class="flex items-start gap-4 p-4 rounded-2xl bg-brand-wood border border-white/10">
+              <div class="w-10 h-10 rounded-xl bg-brand-terracotta/20 text-brand-amber flex items-center justify-center shrink-0 mt-0">
+                <i data-lucide="phone" class="w-6 h-6 shrink-0" aria-hidden="true"></i>
+              </div>
+              <div>
+                <h3 class="text-sm font-bold text-white">Pedidos y delivery</h3>
+                <p class="text-sm text-white/80 mt-0">981 947 430 · también en Llamafood</p>
+                <div class="flex flex-wrap gap-4 mt-2">
+                  <a href="https://wa.me/51981947430" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-xs font-bold text-emerald-400 hover:underline">
+                    Escribir al WhatsApp <i data-lucide="arrow-right" class="w-6 h-6 shrink-0" aria-hidden="true"></i>
+                  </a>
+                  <a href="tel:+51981947430" class="inline-flex items-center gap-2 text-xs font-bold text-brand-amber hover:underline">
+                    Llamar ahora <i data-lucide="arrow-right" class="w-6 h-6 shrink-0" aria-hidden="true"></i>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tarjeta Visual de Mapa / Enlace Directo a Google Maps -->
+        <div class="lg:col-span-6">
+          <div data-glow class="rounded-3xl bg-brand-wood border border-white/10 p-6 sm:p-8 shadow-2xl space-y-6">
+            <!-- Representación Gráfica Elegante del Punto en Huacho -->
+            <div class="relative rounded-2xl overflow-hidden border border-white/10 bg-[#1A1411] h-64 sm:h-72 flex items-center justify-center p-6">
+              <!-- Cuadrícula estilizada de calles de Huacho -->
+              <svg class="absolute inset-0 w-full h-full opacity-25" viewBox="0 0 400 260" fill="none">
+                <path d="M0 130H400" stroke="#FFC14D" stroke-width="14"/>
+                <path d="M200 0V260" stroke="#F5EDE0" stroke-width="8"/>
+                <path d="M80 0V260" stroke="#F5EDE0" stroke-width="4" stroke-dasharray="6 6"/>
+                <path d="M320 0V260" stroke="#F5EDE0" stroke-width="4" stroke-dasharray="6 6"/>
+                <path d="M0 55H400" stroke="#F5EDE0" stroke-width="4"/>
+                <path d="M0 205H400" stroke="#F5EDE0" stroke-width="4"/>
+              </svg>
+
+              <!-- Etiqueta de la calle -->
+              <div class="absolute top-3 left-3 px-4 py-2 rounded-lg bg-brand-charcoal/90 border border-white/10 text-[11px] font-semibold text-white/75">
+                Prolongación Moore • Huacho
+              </div>
+
+              <!-- Marcador central RIKOS -->
+              <div class="relative z-10 flex flex-col items-center text-center">
+                <div class="marker-pulse rounded-full"><img class="rk-logo lg" src="logo-rikos.webp" srcset="logo-rikos.webp 256w, logo-rikos-512.webp 512w" sizes="64px" width="256" height="256" alt="" />
+                </div>
+                <div class="mt-2 px-4 py-2 rounded-xl bg-brand-charcoal/95 border border-brand-terracotta/50 shadow-lg">
+                  <p class="font-sans font-extrabold text-sm text-white">RIKOS Brasa y Broaster</p>
+                  <p class="text-[11px] text-brand-amber">Prolongación Moore A2 (al costado del Hospital Regional)</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-4">
+              <a 
+                href="https://www.google.com/maps/place/RIKOS+BRASA+Y+BROASTER/@-11.1156473,-77.605945,17z" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                class="flex-1 inline-flex items-center justify-center gap-2 px-6 py-4 rounded-2xl bg-brand-terracotta hover:bg-brand-amber text-brand-cream font-semibold text-sm transition-colors shadow-ember">
+                <i data-lucide="external-link" class="w-6 h-6 shrink-0" aria-hidden="true"></i>
+                <span>Abrir en Google Maps</span>
+              </a>
+              <button 
+                onclick="openQrModal()" 
+                class="inline-flex items-center justify-center gap-2 px-6 py-4 rounded-2xl bg-white/10 hover:bg-white/15 text-white font-semibold text-sm border border-white/15 transition-colors cursor-pointer">
+                <span>Ver QR de Carta</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Footer Bottom -->
+      <footer class="mt-16 lg:mt-[120px] pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/55">
+        <div class="flex items-center gap-4">
+          <img class="rk-logo sm" src="logo-rikos.webp" srcset="logo-rikos.webp 256w, logo-rikos-512.webp 512w" sizes="64px" width="256" height="256" alt="" />
+          <span>© 2026 <strong class="text-white">RIKOS Brasa y Broaster</strong> — Prolongación Moore A2, Huacho. <a href="https://www.instagram.com/rikosoficial/" target="_blank" rel="noopener noreferrer" class="underline hover:text-white">@rikosoficial</a></span>
+        </div>
+        <div class="flex items-center gap-6">
+          <a href="#inicio" class="hover:text-white transition-colors">Inicio</a>
+          <a href="#carta" class="hover:text-white transition-colors">Carta Digital</a>
+          <a href="https://wa.me/51981947430" target="_blank" rel="noopener noreferrer" class="hover:text-brand-amber transition-colors">WhatsApp 981 947 430</a>
+        </div>
+      </footer>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- BARRA FLOTANTE INFERIOR EN MÓVIL CUANDO HAY ÍTEMS EN EL CARRITO       -->
+  <!-- ===================================================================== -->
+  <div id="mobile-floating-bar" class="fixed bottom-4 inset-x-4 z-30 lg:hidden hidden">
+    <button 
+      onclick="openCartDrawer()" 
+      class="w-full flex items-center justify-between px-6 py-4 rounded-2xl bg-brand-charcoal text-white shadow-2xl border border-brand-terracotta/50 cursor-pointer">
+      <div class="flex items-center gap-4">
+        <span id="mobile-bar-count" class="w-7 h-7 rounded-full bg-brand-terracotta text-brand-cream text-xs font-bold flex items-center justify-center">0</span>
+        <span class="text-sm font-semibold">Revisar mi pedido</span>
+      </div>
+      <span id="mobile-bar-total" class="font-serif font-bold text-base text-brand-amber">S/ 0.00</span>
+    </button>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 4. CARRITO DE PEDIDOS DESLIZABLE (DRAWER) CON ENVÍO A WHATSAPP        -->
+  <!-- ===================================================================== -->
+  <div id="cart-backdrop" onclick="closeCartDrawer()" class="fixed inset-0 z-50 bg-brand-charcoal/60 backdrop-blur-xs hidden transition-opacity"></div>
+  
+  <aside id="cart-drawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-brand-cream shadow-2xl border-l border-brand-sand transform translate-x-full transition-transform duration-300 flex flex-col">
+    
+    <!-- Header del Drawer -->
+    <div class="px-6 py-6 bg-brand-wood border-b border-brand-sand flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <div class="w-9 h-9 rounded-xl bg-brand-terracotta/10 text-brand-terracotta flex items-center justify-center">
+          <i data-lucide="shopping-bag" class="w-6 h-6 shrink-0" aria-hidden="true"></i>
+        </div>
+        <div>
+          <h3 class="font-serif text-lg font-bold text-brand-ink">Tu Pedido</h3>
+          <p class="text-xs text-brand-ink/60">RIKOS Brasa y Broaster • Huacho</p>
+        </div>
+      </div>
+      <button onclick="closeCartDrawer()" class="p-2 rounded-xl hover:bg-brand-cream text-brand-ink/60 hover:text-brand-ink transition-colors cursor-pointer" aria-label="Cerrar carrito">
+        <i data-lucide="x" class="w-6 h-6 shrink-0" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <!-- Contenido Desplazable del Carrito -->
+    <div class="flex-1 overflow-y-auto p-6 space-y-6">
+      
+      <!-- Lista de Ítems -->
+      <div id="cart-items-container" class="space-y-4">
+        <!-- Se llena dinámicamente -->
+      </div>
+
+      <!-- Formulario de Datos de Entrega (Visible cuando hay ítems) -->
+      <div id="checkout-form-section" class="hidden space-y-4 pt-4 border-t border-brand-sand">
+        <h4 class="text-xs font-bold uppercase tracking-wider text-brand-ink">Detalles de Entrega y Pago</h4>
+        
+        <!-- Selector Modalidad: Delivery vs Recojo -->
+        <div class="grid grid-cols-2 gap-2 p-2 rounded-xl bg-brand-sand/60">
+          <button type="button" onclick="setOrderMode('delivery')" id="mode-delivery-btn" class="inline-flex items-center justify-center gap-2 py-2 px-4 rounded-lg text-xs font-bold transition-all bg-brand-wood text-brand-ink shadow-xs cursor-pointer">
+            <i data-lucide="bike" class="w-6 h-6 shrink-0" aria-hidden="true"></i><span>Delivery</span>
+          </button>
+          <button type="button" onclick="setOrderMode('pickup')" id="mode-pickup-btn" class="inline-flex items-center justify-center gap-2 py-2 px-4 rounded-lg text-xs font-bold transition-all text-brand-ink/65 hover:text-brand-ink cursor-pointer">
+            <i data-lucide="store" class="w-6 h-6 shrink-0" aria-hidden="true"></i><span>Recojo en local</span>
+          </button>
+        </div>
+
+        <!-- Nombre del Cliente -->
+        <div>
+          <label class="block text-xs font-semibold text-brand-ink/80 mb-2">Tu Nombre *</label>
+          <input type="text" id="customer-name" placeholder="Ej. Juan Pérez" class="w-full px-4 py-2 rounded-xl bg-brand-wood border border-brand-sand text-sm text-brand-ink focus:outline-none focus:border-brand-terracotta" />
+        </div>
+
+        <!-- Dirección (Solo si es Delivery) -->
+        <div id="delivery-address-group">
+          <p class="mb-2 text-[11px] text-brand-amber">Delivery en Huacho. La zona de reparto y el costo te los confirmamos por WhatsApp.</p>
+          <label class="block text-xs font-semibold text-brand-ink/80 mb-2">Dirección y Referencia en Huacho *</label>
+          <input type="text" id="customer-address" placeholder="Ej. calle, número y una referencia" class="w-full px-4 py-2 rounded-xl bg-brand-wood border border-brand-sand text-sm text-brand-ink focus:outline-none focus:border-brand-terracotta" />
+        </div>
+
+        <!-- Info Recojo (Solo si es Pickup) -->
+        <div id="pickup-info-group" class="hidden p-4 rounded-xl bg-brand-wood border border-brand-sand text-xs text-brand-ink/80">
+          <strong class="text-brand-ink block">Punto de recojo:</strong>
+          Prolongación Moore A2, Huacho (al costado del Hospital Regional).
+        </div>
+
+        <!-- Método de Pago -->
+        <div>
+          <label for="payment-method" class="block text-xs font-semibold text-brand-ink/80 mb-2">Método de pago preferido (te confirmamos si está disponible)</label>
+          <select id="payment-method" class="w-full px-4 py-2 rounded-xl bg-brand-wood border border-brand-sand text-sm text-brand-ink focus:outline-none focus:border-brand-terracotta">
+            <option value="Yape">Yape</option>
+            <option value="Plin">Plin</option>
+            <option value="Tarjeta">Tarjeta</option>
+            <option value="Efectivo">Efectivo</option>
+          </select>
+        </div>
+
+        <!-- Nota General Adicional -->
+        <div>
+          <label class="block text-xs font-semibold text-brand-ink/80 mb-2">Indicaciones adicionales (opcional)</label>
+          <input type="text" id="general-notes" placeholder="Ej. Enviar cubiertos, vuelto de S/ 100..." class="w-full px-4 py-2 rounded-xl bg-brand-wood border border-brand-sand text-sm text-brand-ink focus:outline-none focus:border-brand-terracotta" />
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Footer del Drawer con Totales y Botón WhatsApp -->
+    <div id="cart-footer" class="hidden p-6 bg-brand-wood border-t border-brand-sand space-y-4">
+      <div class="space-y-2">
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-brand-ink/70">Subtotal estimado</span>
+          <span id="cart-subtotal" class="font-serif font-bold text-lg text-brand-ink">S/ 0.00</span>
+        </div>
+        <p id="cart-consult-note" class="hidden text-[11px] text-brand-terracotta font-medium">
+          Los precios «por confirmar» y el costo del delivery te los confirmamos por WhatsApp.
+        </p>
+      </div>
+
+      <!-- Mensaje de validación amigable (reemplaza alert) -->
+      <div id="cart-validation-msg" class="hidden p-4 rounded-xl bg-red-500/10 border border-red-400/30 text-xs text-red-300 font-medium"></div>
+
+      <button 
+        onclick="sendOrderToWhatsApp()" 
+        class="w-full py-4 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg flex items-center justify-center gap-2 transition-all cursor-pointer">
+        <i data-lucide="message-circle" class="w-6 h-6 shrink-0" aria-hidden="true"></i>
+        <span>Enviar Pedido por WhatsApp</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL CÓDIGO QR PARA MESAS (PARA EL DUEÑO Y CLIENTES EN SALÓN)        -->
+  <!-- ===================================================================== -->
+  <div id="qr-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-brand-charcoal/70 backdrop-blur-xs">
+    <div class="bg-brand-wood rounded-3xl max-w-sm w-full p-8 shadow-2xl border border-brand-sand text-center relative">
+      <button onclick="closeQrModal()" class="absolute top-4 right-4 p-2 rounded-xl hover:bg-brand-cream text-brand-ink/60 cursor-pointer" aria-label="Cerrar modal QR">
+        <i data-lucide="x" class="w-6 h-6 shrink-0" aria-hidden="true"></i>
+      </button>
+
+      <div class="mx-auto mb-4 w-fit"><img class="rk-logo lg" src="logo-rikos.webp" srcset="logo-rikos.webp 256w, logo-rikos-512.webp 512w" sizes="64px" width="256" height="256" alt="" /></div>
+
+      <span class="text-[11px] font-bold uppercase tracking-widest text-brand-terracotta">Carta Digital en Salón</span>
+      <h3 class="font-serif text-xl font-bold text-brand-ink mt-2">RIKOS Brasa y Broaster</h3>
+      <p class="text-xs text-brand-ink/65 mt-2">Escanea desde tu mesa para ver precios y pedir</p>
+
+      <!-- Código QR Generado Dinámicamente -->
+      <div class="my-6 p-4 rounded-2xl bg-brand-cream border border-brand-sand inline-block">
+        <p id="qr-status" class="text-sm text-brand-ink" role="status" hidden></p>
+        <img id="qr-image" hidden alt="Código QR de la carta digital de RIKOS" class="w-44 h-44 mx-auto rounded-lg" />
+      </div>
+
+      <p class="text-[11px] text-brand-ink/60 mb-4">
+        Prolongación Moore A2, Huacho • WhatsApp: 981 947 430
+      </p>
+
+      <button id="qr-print" hidden onclick="window.print()" class="w-full py-4 rounded-xl bg-brand-terracotta hover:bg-brand-amber text-brand-cream text-xs font-bold transition-colors cursor-pointer">
+        Imprimir Tarjeta QR para Mesas
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast de Confirmación Rápida -->
+  <div id="toast-notification" class="fixed bottom-20 lg:bottom-6 right-6 z-50 transform translate-y-16 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="px-4 py-4 rounded-2xl bg-brand-charcoal text-white text-xs font-semibold shadow-xl border border-white/10 flex items-center gap-2">
+      <span class="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center"><i data-lucide="check" class="w-6 h-6 shrink-0" aria-hidden="true"></i></span>
+      <span id="toast-text">Producto añadido al pedido</span>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- LÓGICA INTERACTIVA DE LA CARTA, CARRITO Y WHATSAPP                    -->
+  <!-- ===================================================================== -->
+  <script>
+    // 1. Carta digital de RIKOS. price null = «Por confirmar» (se confirma por WhatsApp).
+    const PC = 'Por confirmar';
+    const MENU_ITEMS = [
+      // POLLO A LA BRASA
+      { id: 'brasa-1', category: 'brasa', categoryLabel: 'Pollo a la brasa', name: '1 pollo a la brasa', price: null, priceDisplay: PC, isConsult: true, badge: 'Para la familia',
+        description: 'Pollo entero a la brasa con papas fritas, ensalada y cremas.', quickNotes: ['Cremas aparte', 'Sin ensalada', 'Con arroz chaufa'] },
+      { id: 'brasa-half', category: 'brasa', categoryLabel: 'Pollo a la brasa', name: '1/2 pollo a la brasa', price: null, priceDisplay: PC, isConsult: true, badge: 'Para 2',
+        description: 'Medio pollo a la brasa con papas fritas, ensalada y cremas.', quickNotes: ['Cremas aparte', 'Sin ensalada'] },
+      { id: 'brasa-quarter', category: 'brasa', categoryLabel: 'Pollo a la brasa', name: '1/4 de pollo a la brasa', price: null, priceDisplay: PC, isConsult: true, badge: 'Personal',
+        description: 'Cuarto de pollo a la brasa (pecho o pierna) con papas fritas, ensalada y cremas.', quickNotes: ['Parte pecho', 'Parte pierna', 'Cremas aparte'] },
+      { id: 'brasa-eighth', category: 'brasa', categoryLabel: 'Pollo a la brasa', name: '1/8 de pollo a la brasa', price: null, priceDisplay: PC, isConsult: true, badge: 'Antojo',
+        description: 'Octavo de pollo a la brasa con papas fritas, ensalada y cremas.', quickNotes: ['Parte pecho', 'Parte pierna'] },
+
+      // BROASTER Y ALITAS
+      { id: 'broaster-piezas', category: 'broaster', categoryLabel: 'Broaster', name: 'Pollo broaster por piezas', price: null, priceDisplay: PC, isConsult: true, badge: 'Empanizado a mano',
+        description: 'Piezas de pollo broaster fritas al momento, con papas fritas y cremas. La cantidad es el número de piezas.', quickNotes: ['Solo pierna', 'Solo pecho', 'Cremas aparte'] },
+      { id: 'alitas', category: 'broaster', categoryLabel: 'Alitas', name: 'Alitas broaster', price: null, priceDisplay: PC, isConsult: true, badge: 'Salsa a elegir',
+        description: 'Alitas broaster crocantes con papas fritas y salsa a elegir. La cantidad es el número de alitas.', quickNotes: ['Salsa BBQ', 'Salsa picante', 'Salsa aparte'] },
+
+      // COMBOS Y BANQUETES (último precio publicado en Instagram)
+      { id: 'combo-banquete', category: 'combos', categoryLabel: 'Combos y banquetes', name: 'Banquete Broaster', price: 69.00, priceDisplay: 'S/ 69.00', isConsult: false, badge: 'Último precio publicado',
+        description: '6 piezas de pollo y 8 alitas broaster, papas familiares, arroz chaufa, ensalada y cremas.', quickNotes: ['Cremas aparte', 'Salsa picante para las alitas'] },
+      { id: 'combo-6-piezas', category: 'combos', categoryLabel: 'Combos y banquetes', name: 'Combo de 6 piezas', price: 35.00, priceDisplay: 'S/ 35.00', isConsult: false, badge: 'Último precio publicado',
+        description: '6 piezas de pollo broaster con una caja mediana de papas y cremas.', quickNotes: ['Cremas aparte', 'Más piernas'] },
+      { id: 'combo-32-alitas', category: 'combos', categoryLabel: 'Combos y banquetes', name: 'Combo de 32 alitas', price: 49.90, priceDisplay: 'S/ 49.90', isConsult: false, badge: 'Último precio publicado',
+        description: '32 alitas broaster con papas fritas y 2 salsas a elegir.', quickNotes: ['Salsa BBQ', 'Salsa picante', 'Salsas aparte'] },
+
+      // ACOMPAÑAMIENTOS
+      { id: 'papas-mediana', category: 'extras', categoryLabel: 'Acompañamientos', name: 'Papas fritas, caja mediana', price: null, priceDisplay: PC, isConsult: true, badge: 'Para acompañar',
+        description: 'Caja mediana de papas fritas.', quickNotes: ['Bien crocantes', 'Con cremas'] },
+      { id: 'papas-familiar', category: 'extras', categoryLabel: 'Acompañamientos', name: 'Papas fritas familiares', price: null, priceDisplay: PC, isConsult: true, badge: 'Para compartir',
+        description: 'Porción familiar de papas fritas para compartir.', quickNotes: ['Bien crocantes', 'Con cremas'] },
+      { id: 'arroz-chaufa', category: 'extras', categoryLabel: 'Acompañamientos', name: 'Arroz chaufa', price: null, priceDisplay: PC, isConsult: true, badge: 'De los más pedidos',
+        description: 'Porción de arroz chaufa para acompañar tu pollo.', quickNotes: ['Sin cebolla china'] },
+      { id: 'ensalada', category: 'extras', categoryLabel: 'Acompañamientos', name: 'Ensalada fresca', price: null, priceDisplay: PC, isConsult: true, badge: 'Fresca',
+        description: 'Ensalada de la casa para acompañar.', quickNotes: ['Sin tomate', 'Vinagreta aparte'] },
+      { id: 'cremas', category: 'extras', categoryLabel: 'Acompañamientos', name: 'Cremas y salsas extra', price: null, priceDisplay: PC, isConsult: true, badge: 'Extra',
+        description: 'Cremas para el pollo y salsas para las alitas. Escribe cuáles quieres en la nota.', quickNotes: ['Mayonesa', 'Ají', 'Huacatay', 'Kétchup'] },
+
+      // BEBIDAS
+      { id: 'bebida-chicha', category: 'bebidas', categoryLabel: 'Bebidas', name: 'Chicha morada', price: null, priceDisplay: PC, isConsult: true, badge: 'Bien helada',
+        description: 'Chicha morada en vaso o en jarra.', quickNotes: ['Vaso', 'Jarra', 'Sin hielo'] },
+    ];
+
+    // Estado global de la aplicación
+    let currentCategory = 'all';
+    const CART_KEY = 'rikos-cart-v1';
+    let cart = [];
+    try {
+      const saved = JSON.parse(localStorage.getItem(CART_KEY) || '[]');
+      if (Array.isArray(saved)) {
+        cart = saved.flatMap(entry => {
+          const item = MENU_ITEMS.find(product => product.id === entry?.id);
+          if (!item || !Number.isSafeInteger(entry.qty) || entry.qty < 1) return [];
+          return [{ ...item, qty: entry.qty, note: typeof entry.note === 'string' ? entry.note : '' }];
+        });
+      }
+    } catch {
+      // El pedido sigue disponible durante la visita si el navegador bloquea el almacenamiento.
+    }
+    function escapeHtml(value) {
+      const text = document.createElement('span');
+      text.textContent = value;
+      return text.innerHTML;
+    }
+    function hasDrinkRequest(item) {
+      const option = MENU_ITEMS.find(product => product.id === item.id)?.drinkOption;
+      return Boolean(option && item.note.toLowerCase().includes(option.toLowerCase()));
+    }
+    let orderMode = 'delivery'; // 'delivery' | 'pickup'
+
+    // 2. Renderizado de la Carta Digital
+    // Imagen de cada plato: recorte con fondo transparente en /platos/<id>.webp; si falta, un ícono
+    const CAT_ICON = { brasa: 'flame', broaster: 'drumstick', combos: 'sparkles', extras: 'utensils', bebidas: 'cup-soda' };
+    function dishMedia(item) {
+      return `<div class="dish-media is-empty">
+              <i data-lucide="${CAT_ICON[item.category] || 'utensils'}" class="w-6 h-6 shrink-0" aria-hidden="true"></i>
+              <img src="platos/${item.id}.webp" alt="" loading="lazy" decoding="async" onload="this.parentNode.classList.add('has-png')" onerror="this.remove()" />
+              <span class="dish-cat">${item.categoryLabel}</span>
+            </div>`;
+    }
+
+    function renderMenu() {
+      const grid = document.getElementById('menu-grid');
+      const emptyState = document.getElementById('menu-empty');
+      const searchTerm = document.getElementById('menu-search').value.toLowerCase().trim();
+
+      const filtered = MENU_ITEMS.filter(item => {
+        const matchesCat = currentCategory === 'all' || item.category === currentCategory;
+        const matchesSearch = item.name.toLowerCase().includes(searchTerm) || 
+                              item.description.toLowerCase().includes(searchTerm) ||
+                              item.categoryLabel.toLowerCase().includes(searchTerm);
+        return matchesCat && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      grid.innerHTML = filtered.map(item => `
+        <article data-glow class="flip group rounded-3xl" data-flip="${item.id}">
+          <div class="flip-inner">
+          <div class="flip-front flip-face bg-brand-cream rounded-3xl p-6 border border-brand-sand group-hover:border-brand-terracotta/40 shadow-bento transition-colors duration-300">
+          <div>
+            ${dishMedia(item)}
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="px-2 py-2 rounded-full text-[11px] font-semibold ${item.isConsult ? 'bg-brand-amber/15 text-brand-amber' : 'bg-brand-wood text-brand-ink border border-brand-sand'}">
+                ${item.badge}
+              </span>
+              <button type="button" class="flip-turn" onclick="flipCard('${item.id}', true)" aria-label="Ver qué trae ${item.name}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg>Qué trae</button>
+            </div>
+            <h3 class="font-serif text-xl font-bold text-brand-ink group-hover:text-brand-terracotta transition-colors">${item.name}</h3>
+            <div class="mt-2">
+              <span class="font-serif text-xl font-bold ${item.isConsult ? 'text-brand-amber text-base' : 'text-brand-ink'}">${item.priceDisplay}</span>
+            </div>
+            <p class="text-xs sm:text-sm text-brand-ink/70 mt-4 leading-relaxed">${item.description}</p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-brand-sand flex items-center gap-2">
+            <div class="inline-flex items-center rounded-xl bg-brand-wood border border-brand-sand p-2">
+              <button type="button" onclick="changeCardQty('${item.id}', -1)" class="w-8 h-8 rounded-lg hover:bg-brand-cream text-brand-ink font-bold text-sm flex items-center justify-center cursor-pointer" aria-label="Disminuir cantidad"><i data-lucide="minus" class="w-6 h-6 shrink-0" aria-hidden="true"></i></button>
+              <span id="qty-${item.id}" class="w-8 text-center text-xs font-bold text-brand-ink">1</span>
+              <button type="button" onclick="changeCardQty('${item.id}', 1)" class="w-8 h-8 rounded-lg hover:bg-brand-cream text-brand-ink font-bold text-sm flex items-center justify-center cursor-pointer" aria-label="Aumentar cantidad"><i data-lucide="plus" class="w-6 h-6 shrink-0" aria-hidden="true"></i></button>
+            </div>
+            <button type="button" onclick="addToCart('${item.id}')" data-preview="${item.id}"
+              class="flex-1 py-2 px-4 rounded-xl bg-brand-terracotta hover:bg-brand-amber text-brand-cream text-xs font-bold transition-colors shadow-xs cursor-pointer">
+              Añadir al Pedido
+            </button>
+          </div>
+          </div>
+
+          <div class="flip-back flip-face bg-brand-cream rounded-3xl p-6 border border-brand-sand group-hover:border-brand-terracotta/40 shadow-bento transition-colors duration-300" inert>
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-[11px] font-bold uppercase tracking-[.14em] text-brand-amber">Qué trae</p>
+              <button type="button" class="flip-turn" onclick="flipCard('${item.id}', false)" aria-label="Volver a ${item.name}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg>Volver</button>
+            </div>
+            <h3 class="mt-3 font-serif text-xl font-bold text-brand-ink">${item.name}</h3>
+            <ul class="flip-list">${(DISH_INCLUDES[item.id] || [item.description]).map(x => `<li>${x}</li>`).join('')}</ul>
+            <div class="mt-5">
+              <label for="note-${item.id}" class="block text-[11px] font-semibold text-brand-ink/60 mb-2">Preferencia o nota opcional:</label>
+              <div class="flex flex-wrap gap-2 mb-2">
+                ${item.quickNotes.map(qNote => `
+                  <button type="button" onclick="applyQuickNote('${item.id}', '${qNote}')" class="px-2 py-2 rounded-lg bg-brand-wood hover:bg-brand-terracotta hover:text-white border border-brand-sand text-[11px] font-medium text-brand-ink/75 transition-colors cursor-pointer">
+                    + ${qNote}
+                  </button>
+                `).join('')}
+              </div>
+              <input type="text" id="note-${item.id}" placeholder="Ej. parte pecho, salsa aparte..."
+                class="w-full px-4 py-2 rounded-xl bg-brand-wood border border-brand-sand text-xs text-brand-ink placeholder:text-brand-ink/40 focus:outline-none focus:border-brand-terracotta" />
+            </div>
+          </div>
+          <div class="mt-6 pt-4 border-t border-brand-sand flex items-center justify-between gap-3">
+            <span class="font-serif text-lg font-bold ${item.isConsult ? 'text-brand-amber' : 'text-brand-ink'}">${item.priceDisplay}</span>
+            <button type="button" onclick="addToCart('${item.id}'); flipCard('${item.id}', false)"
+              class="py-2 px-4 min-h-[40px] rounded-xl bg-brand-terracotta hover:bg-brand-amber text-brand-cream text-xs font-bold transition-colors cursor-pointer">
+              Añadir al Pedido
+            </button>
+          </div>
+          </div>
+          </div>
+        </article>
+      `).join('');
+      if (window.lucide) lucide.createIcons({ attrs: { width: 24, height: 24, 'stroke-width': 1.5 } });
+    }
+
+    // Tarjetas que se voltean: el lado oculto queda inerte (sin foco ni lector de pantalla).
+    const DISH_INCLUDES = {
+      'brasa-1': ['1 pollo entero a la brasa', 'Papas fritas', 'Ensalada', 'Cremas'],
+      'brasa-half': ['1/2 pollo a la brasa', 'Papas fritas', 'Ensalada', 'Cremas'],
+      'brasa-quarter': ['1/4 de pollo, pecho o pierna', 'Papas fritas', 'Ensalada', 'Cremas'],
+      'brasa-eighth': ['1/8 de pollo a la brasa', 'Papas fritas', 'Ensalada', 'Cremas'],
+      'broaster-piezas': ['Piezas de broaster fritas al momento', 'Papas fritas', 'Cremas'],
+      'alitas': ['Alitas broaster crocantes', 'Papas fritas', 'Salsa a elegir'],
+      'combo-banquete': ['6 piezas de pollo broaster', '8 alitas broaster', 'Papas familiares', 'Arroz chaufa', 'Ensalada', 'Cremas'],
+      'combo-6-piezas': ['6 piezas de pollo broaster', 'Papas, caja mediana', 'Cremas'],
+      'combo-32-alitas': ['32 alitas broaster', 'Papas fritas', '2 salsas a elegir']
+    };
+    function flipCard(id, open) {
+      const card = document.querySelector(`[data-flip="${id}"]`);
+      if (!card) return;
+      card.classList.toggle('is-flipped', open);
+      const front = card.querySelector('.flip-front'), back = card.querySelector('.flip-back');
+      front.inert = open; back.inert = !open;
+      const target = (open ? back : front).querySelector('.flip-turn');
+      if (target) setTimeout(() => target.focus({ preventScroll: true }), 60);
+    }
+
+    // Cambiar categoría activa
+    function setCategory(cat) {
+      currentCategory = cat;
+      document.querySelectorAll('.cat-tab').forEach(btn => {
+        if (btn.dataset.cat === cat) {
+          btn.classList.remove('bg-brand-wood', 'text-brand-ink/75');
+          btn.classList.add('bg-brand-amber', 'text-brand-cream', 'shadow-sm');
+        } else {
+          btn.classList.add('bg-brand-wood', 'text-brand-ink/75');
+          btn.classList.remove('bg-brand-amber', 'text-brand-cream', 'shadow-sm');
+        }
+      });
+      renderMenu();
+    }
+
+    function filterMenu() {
+      renderMenu();
+    }
+
+    function resetFilters() {
+      document.getElementById('menu-search').value = '';
+      setCategory('all');
+    }
+
+    // Aplicar nota rápida al input de la tarjeta
+    function applyQuickNote(itemId, text) {
+      const input = document.getElementById(`note-${itemId}`);
+      if (!input) return;
+      if (input.value.trim() === '') {
+        input.value = text;
+      } else if (!input.value.includes(text)) {
+        input.value = `${input.value.trim()}, ${text}`;
+      }
+    }
+
+    // Selector de cantidad en tarjeta
+    function changeCardQty(itemId, delta) {
+      const qtyEl = document.getElementById(`qty-${itemId}`);
+      if (!qtyEl) return;
+      let current = parseInt(qtyEl.textContent, 10) || 1;
+      current = Math.max(1, Math.min(20, current + delta));
+      qtyEl.textContent = current;
+    }
+
+    // Añadir rápido desde el Hero
+    function quickAddItem(itemId) {
+      const item = MENU_ITEMS.find(i => i.id === itemId);
+      if (!item) return;
+      pushItemToCart(item, 1, '');
+      showToast(`Añadido: 1x ${item.name}`);
+    }
+
+    // Añadir desde la Carta Digital
+    function addToCart(itemId) {
+      const item = MENU_ITEMS.find(i => i.id === itemId);
+      if (!item) return;
+      const qtyEl = document.getElementById(`qty-${itemId}`);
+      const noteEl = document.getElementById(`note-${itemId}`);
+      const qty = qtyEl ? parseInt(qtyEl.textContent, 10) || 1 : 1;
+      const note = noteEl ? noteEl.value.trim() : '';
+
+      pushItemToCart(item, qty, note);
+      
+      // Resetear controles de la tarjeta
+      if (qtyEl) qtyEl.textContent = '1';
+      if (noteEl) noteEl.value = '';
+      
+      showToast(`Añadido: ${qty}x ${item.name}`);
+    }
+
+    function pushItemToCart(item, qty, note) {
+      // Buscar si ya existe el mismo producto con la misma nota
+      const existingIndex = cart.findIndex(c => c.id === item.id && c.note === note);
+      if (existingIndex > -1) {
+        cart[existingIndex].qty += qty;
+      } else {
+        cart.push({
+          id: item.id,
+          name: item.name,
+          price: item.price,
+          isConsult: item.isConsult,
+          qty: qty,
+          note: note
+        });
+      }
+      updateCartUI();
+    }
+
+    // 3. Actualización del Carrito y Drawer
+    function updateCartUI() {
+      try {
+        localStorage.setItem(CART_KEY, JSON.stringify(cart.map(({ id, qty, note }) => ({ id, qty, note }))));
+      } catch {
+        // El carrito permanece en memoria.
+      }
+      const totalCount = cart.reduce((sum, item) => sum + item.qty, 0);
+      const subtotal = cart.reduce((sum, item) => sum + (item.price ? item.price * item.qty : 0), 0);
+      const hasConsultItems = cart.some(item => item.isConsult || hasDrinkRequest(item));
+
+      // Contadores en Navbar y Barra Móvil
+      document.getElementById('nav-cart-count').textContent = totalCount;
+      document.getElementById('mobile-bar-count').textContent = totalCount;
+      document.getElementById('mobile-bar-total').textContent = `S/ ${subtotal.toFixed(2)}`;
+
+      const mobileBar = document.getElementById('mobile-floating-bar');
+      if (totalCount > 0) {
+        mobileBar.classList.remove('hidden');
+      } else {
+        mobileBar.classList.add('hidden');
+      }
+
+      // Renderizar lista de ítems en el Drawer
+      const container = document.getElementById('cart-items-container');
+      const formSection = document.getElementById('checkout-form-section');
+      const footerSection = document.getElementById('cart-footer');
+
+      if (cart.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 px-4 rounded-2xl bg-brand-wood border border-brand-sand">
+            <div class="w-12 h-12 rounded-full bg-brand-cream mx-auto flex items-center justify-center text-brand-ink/40 mb-4">
+              <i data-lucide="shopping-bag" class="w-6 h-6 shrink-0" aria-hidden="true"></i>
+            </div>
+            <p class="font-serif font-bold text-base text-brand-ink">Tu pedido está vacío</p>
+            <p class="text-xs text-brand-ink/60 mt-2">Explora nuestra carta digital y añade tus platos favoritos.</p>
+            <button onclick="closeCartDrawer()" class="mt-4 px-6 py-2 rounded-xl bg-brand-terracotta text-brand-cream text-xs font-bold cursor-pointer">
+              Ir a la Carta Digital
+            </button>
+          </div>
+        `;
+        formSection.classList.add('hidden');
+        footerSection.classList.add('hidden');
+        return;
+      }
+
+      formSection.classList.remove('hidden');
+      footerSection.classList.remove('hidden');
+
+      container.innerHTML = cart.map((item, idx) => `
+        <div class="p-4 rounded-2xl bg-brand-wood border border-brand-sand flex items-start justify-between gap-4">
+          <div class="space-y-2">
+            <h4 class="font-bold text-sm text-brand-ink">${item.name}</h4>
+            <p class="text-xs font-semibold ${item.isConsult ? 'text-brand-amber' : 'text-brand-terracotta'}">
+              ${item.isConsult ? 'Por confirmar' : `S/ ${(item.price * item.qty).toFixed(2)}`}
+            </p>
+            ${item.note ? `<p class="text-[11px] text-brand-ink/65 bg-brand-cream px-2 py-2 rounded-lg inline-block">Nota: ${escapeHtml(item.note)}</p>` : ''}
+          </div>
+
+          <div class="flex flex-col items-end gap-2">
+            <button onclick="removeCartItem(${idx})" class="text-[11px] text-brand-ink/45 hover:text-red-400 cursor-pointer">Eliminar</button>
+            <div class="inline-flex items-center rounded-lg bg-brand-cream border border-brand-sand">
+              <button onclick="updateCartItemQty(${idx}, -1)" class="w-8 h-8 flex items-center justify-center text-brand-ink cursor-pointer" aria-label="Disminuir cantidad"><i data-lucide="minus" class="w-6 h-6 shrink-0" aria-hidden="true"></i></button>
+              <span class="w-6 text-center text-xs font-bold">${item.qty}</span>
+              <button onclick="updateCartItemQty(${idx}, 1)" class="w-8 h-8 flex items-center justify-center text-brand-ink cursor-pointer" aria-label="Aumentar cantidad"><i data-lucide="plus" class="w-6 h-6 shrink-0" aria-hidden="true"></i></button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('cart-subtotal').textContent = `S/ ${subtotal.toFixed(2)}`;
+      const consultNoteEl = document.getElementById('cart-consult-note');
+      if (hasConsultItems) {
+        consultNoteEl.classList.remove('hidden');
+      } else {
+        consultNoteEl.classList.add('hidden');
+      }
+    }
+
+    function updateCartItemQty(index, delta) {
+      if (!cart[index]) return;
+      cart[index].qty += delta;
+      if (cart[index].qty <= 0) {
+        cart.splice(index, 1);
+      }
+      updateCartUI();
+    }
+
+    function removeCartItem(index) {
+      cart.splice(index, 1);
+      updateCartUI();
+    }
+
+    // Modalidad Delivery / Recojo
+    function setOrderMode(mode) {
+      orderMode = mode;
+      const delBtn = document.getElementById('mode-delivery-btn');
+      const pickBtn = document.getElementById('mode-pickup-btn');
+      const delGroup = document.getElementById('delivery-address-group');
+      const pickGroup = document.getElementById('pickup-info-group');
+
+      if (mode === 'delivery') {
+        delBtn.classList.add('bg-brand-wood', 'text-brand-ink', 'shadow-xs');
+        delBtn.classList.remove('text-brand-ink/65');
+        pickBtn.classList.remove('bg-brand-wood', 'text-brand-ink', 'shadow-xs');
+        pickBtn.classList.add('text-brand-ink/65');
+        delGroup.classList.remove('hidden');
+        pickGroup.classList.add('hidden');
+      } else {
+        pickBtn.classList.add('bg-brand-wood', 'text-brand-ink', 'shadow-xs');
+        pickBtn.classList.remove('text-brand-ink/65');
+        delBtn.classList.remove('bg-brand-wood', 'text-brand-ink', 'shadow-xs');
+        delBtn.classList.add('text-brand-ink/65');
+        pickGroup.classList.remove('hidden');
+        delGroup.classList.add('hidden');
+      }
+    }
+
+    // 4. Envío Formateado a WhatsApp (981 947 430)
+    function sendOrderToWhatsApp() {
+      const validationEl = document.getElementById('cart-validation-msg');
+      validationEl.classList.add('hidden');
+
+      if (cart.length === 0) return;
+
+      const name = document.getElementById('customer-name').value.trim();
+      const address = document.getElementById('customer-address').value.trim();
+      const payment = document.getElementById('payment-method').value;
+      const generalNotes = document.getElementById('general-notes').value.trim();
+
+      if (!name) {
+        validationEl.textContent = 'Por favor, ingresa tu nombre para identificar tu pedido.';
+        validationEl.classList.remove('hidden');
+        document.getElementById('customer-name').focus();
+        return;
+      }
+
+      if (orderMode === 'delivery' && !address) {
+        validationEl.textContent = 'Por favor, indica tu dirección y referencia en Huacho para el delivery.';
+        validationEl.classList.remove('hidden');
+        document.getElementById('customer-address').focus();
+        return;
+      }
+
+      // Construcción del mensaje estructurado
+      let lines = [];
+      lines.push('🍗 *NUEVO PEDIDO - RIKOS BRASA Y BROASTER*');
+      lines.push('-----------------------------------');
+      lines.push(`👤 *Cliente:* ${name}`);
+      lines.push(`📍 *Modalidad:* ${orderMode === 'delivery' ? 'Delivery en Huacho' : 'Recojo en el local (Prolongación Moore A2)'}`);
+      if (orderMode === 'delivery') {
+        lines.push(`🏠 *Dirección:* ${address}`);
+      }
+      lines.push(`💳 *Método de pago:* ${payment}`);
+      lines.push('');
+      lines.push('📋 *DETALLE DEL PEDIDO:*');
+
+      let subtotal = 0;
+      let hasConsult = false;
+
+      cart.forEach(item => {
+        const lineTotal = item.price ? `S/ ${(item.price * item.qty).toFixed(2)}` : 'precio por confirmar';
+        if (item.price) subtotal += item.price * item.qty;
+        if (item.isConsult || hasDrinkRequest(item)) hasConsult = true;
+
+        lines.push(`• *${item.qty}x ${item.name}* — ${lineTotal}`);
+        if (item.note) {
+          lines.push(`   _Nota: ${item.note}_`);
+        }
+      });
+
+      lines.push('');
+      lines.push(`💰 *Subtotal:* S/ ${subtotal.toFixed(2)}${hasConsult ? ' + productos con precio por confirmar' : ''}`);
+      
+      if (orderMode === 'delivery') lines.push('🛵 Costo del delivery: por confirmar.');
+      if (generalNotes) {
+        lines.push(`📝 *Indicaciones:* ${generalNotes}`);
+      }
+      
+      lines.push('-----------------------------------');
+      lines.push('Enviado desde la carta digital de RIKOS.');
+
+      const message = encodeURIComponent(lines.join('\n'));
+      const whatsappUrl = `https://wa.me/51981947430?text=${message}`;
+      window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+    }
+
+    // 5. Controles de Drawer, Modal QR y Notificación Toast
+    function openCartDrawer() {
+      document.getElementById('cart-backdrop').classList.remove('hidden');
+      document.getElementById('cart-drawer').classList.remove('translate-x-full');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeCartDrawer() {
+      document.getElementById('cart-backdrop').classList.add('hidden');
+      document.getElementById('cart-drawer').classList.add('translate-x-full');
+      document.body.style.overflow = '';
+    }
+
+    function openQrModal() {
+      const modal = document.getElementById('qr-modal');
+      const qrImg = document.getElementById('qr-image');
+      const status = document.getElementById('qr-status');
+      const print = document.getElementById('qr-print');
+      const page = new URL(window.location.href);
+      qrImg.removeAttribute('src');
+      qrImg.hidden = true;
+      print.hidden = true;
+      status.hidden = false;
+      const shareable = ['http:', 'https:'].includes(page.protocol)
+        && !/^(localhost|127[.]|0[.]0[.]0[.]0$|\[::1\]$)/i.test(page.hostname);
+      if (shareable) {
+        page.hash = '';
+        page.search = '';
+        status.textContent = 'Cargando el código QR…';
+        qrImg.onload = () => {
+          qrImg.hidden = false;
+          print.hidden = false;
+          status.hidden = true;
+        };
+        qrImg.onerror = () => { status.textContent = 'No se pudo cargar el QR. Vuelve a abrirlo para reintentar.'; };
+        const currentUrl = encodeURIComponent(page.href);
+        qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&color=171412&bgcolor=FAF6F0&data=${currentUrl}`;
+      } else {
+        status.textContent = 'Abre la carta desde su enlace público para generar un QR que puedan escanear tus clientes.';
+      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeQrModal() {
+      const modal = document.getElementById('qr-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    let toastTimeout;
+    function showToast(msg) {
+      const toast = document.getElementById('toast-notification');
+      document.getElementById('toast-text').textContent = msg;
+      toast.classList.remove('translate-y-16', 'opacity-0');
+      
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('translate-y-16', 'opacity-0');
+      }, 2400);
+    }
+
+    // Inicialización al cargar la página
+    document.addEventListener('DOMContentLoaded', () => {
+      renderMenu();
+      updateCartUI();
+    });
+  </script>
+
+  <!-- ===================================================================== -->
+  <!-- PELÍCULA DE SCROLL: GSAP + ScrollTrigger                               -->
+  <!-- ===================================================================== -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script>
+    (() => {
+      const film = document.getElementById('inicio');
+      if (!film) return;
+      const frame = film.querySelector('.film-frame');
+      const scenes = [...film.querySelectorAll('.scene')];
+      const copies = [...film.querySelectorAll('.copy')];
+      const chapterBtns = [...film.querySelectorAll('.chapters button')];
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const touch = matchMedia('(hover: none), (pointer: coarse)').matches;
+
+      // ---------- 1. Mesa interactiva: día → noche + plato iluminado ----------
+      const mesa = film.querySelector('.cover-mesa');
+      const plates = [...mesa.querySelectorAll('.plate')];
+      const chips = [...film.querySelectorAll('.plate-chips button')];
+      const ficha = film.querySelector('.ficha');
+      const fBadge = ficha.querySelector('.ficha-badge');
+      const fName = ficha.querySelector('.ficha-name');
+      const fDesc = ficha.querySelector('.ficha-desc');
+      const fPrice = ficha.querySelector('.ficha-price');
+      const fHint = ficha.querySelector('.ficha-hint');
+      const fAdd = ficha.querySelector('.ficha-add');
+      let current = -1, leaveTimer;
+
+      plates.forEach((p) => {
+        const item = MENU_ITEMS.find((i) => i.id === p.dataset.item);
+        p.setAttribute('aria-label', `${item.name}, ${item.priceDisplay}. Añadir al pedido`);
+      });
+
+      function panTo(i) {
+        // En pantallas angostas la mesa no entra completa: se desliza hasta el plato
+        const fw = frame.clientWidth, cw = mesa.offsetWidth;
+        if (cw <= fw + 24) { mesa.style.setProperty('--pan', '0px'); return; }
+        const cx = (parseFloat(plates[i].dataset.cx) / 100) * cw;
+        const maxPan = (cw - fw) / 2;
+        const pan = Math.max(-maxPan, Math.min(maxPan, cw / 2 - cx));
+        mesa.style.setProperty('--pan', pan + 'px');
+      }
+
+      function light(i) {
+        clearTimeout(leaveTimer);
+        if (i === current) return;
+        current = i;
+        const p = plates[i];
+        const item = MENU_ITEMS.find((it) => it.id === p.dataset.item);
+        mesa.style.setProperty('--cx', p.dataset.cx + '%');
+        mesa.style.setProperty('--cy', p.dataset.cy + '%');
+        mesa.style.setProperty('--rx', p.dataset.rx + '%');
+        mesa.style.setProperty('--ry', p.dataset.ry + '%');
+        mesa.classList.add('is-lit');
+        fBadge.textContent = item.badge || item.categoryLabel;
+        fName.textContent = item.name;
+        fDesc.textContent = item.description;
+        fPrice.textContent = item.priceDisplay;
+        fHint.textContent = 'Clic para añadir';
+        ficha.classList.remove('is-added');
+        ficha.classList.add('is-on');
+        chips.forEach((c, n) => c.classList.toggle('is-active', n === i));
+        if (touch) { panTo(i); film.classList.add('has-pick'); }
+      }
+      function unlight() {
+        current = -1;
+        mesa.classList.remove('is-lit');
+        ficha.classList.remove('is-on');
+        film.classList.remove('has-pick');
+        chips.forEach((c) => c.classList.remove('is-active'));
+      }
+      function addCurrent() {
+        if (current < 0) return;
+        quickAddItem(plates[current].dataset.item);
+        ficha.classList.add('is-added');
+        fHint.textContent = 'Añadido a tu pedido';
+      }
+
+      plates.forEach((p, i) => {
+        p.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') light(i); });
+        p.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') leaveTimer = setTimeout(unlight, 90); });
+        p.addEventListener('focus', () => light(i));
+        p.addEventListener('blur', () => { leaveTimer = setTimeout(unlight, 90); });
+        p.addEventListener('click', () => { if (touch) light(i); else { light(i); addCurrent(); } });
+      });
+      chips.forEach((c, i) => c.addEventListener('click', () => light(i)));
+      fAdd.addEventListener('click', addCurrent);
+      // En pantallas táctiles, tocar fuera del plato cierra la ficha
+      if (touch) frame.addEventListener('click', (e) => {
+        if (current >= 0 && !e.target.closest('.plate, .plate-chips, .ficha')) unlight();
+      });
+
+      // La ficha sigue al cursor con inercia (solo mouse)
+      if (!touch) {
+        const pos = { x: 0, y: 0 }, tgt = { x: 0, y: 0 };
+        let raf = 0;
+        const step = () => {
+          pos.x += (tgt.x - pos.x) * 0.2;
+          pos.y += (tgt.y - pos.y) * 0.2;
+          ficha.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
+          raf = (Math.abs(tgt.x - pos.x) > 0.3 || Math.abs(tgt.y - pos.y) > 0.3) ? requestAnimationFrame(step) : 0;
+        };
+        frame.addEventListener('pointermove', (e) => {
+          const r = frame.getBoundingClientRect();
+          const w = ficha.offsetWidth, h = ficha.offsetHeight;
+          let x = e.clientX - r.left + 24, y = e.clientY - r.top - h - 24;
+          if (x + w > r.width - 16) x = e.clientX - r.left - w - 24;
+          if (y < 16) y = e.clientY - r.top + 32;
+          tgt.x = x; tgt.y = y;
+          if (!ficha.classList.contains('is-on')) { pos.x = x; pos.y = y; }
+          if (!raf) raf = requestAnimationFrame(step);
+        });
+      }
+
+      // ---------- 2. Sin GSAP: se queda como portada estática ----------
+      if (!window.gsap || !window.ScrollTrigger) return;
+      gsap.registerPlugin(ScrollTrigger);
+      film.classList.add('is-film');
+
+      const inner = (el) => el.querySelectorAll('.ln > span');
+      const covers = scenes.map((s) => s.querySelector('.cover'));
+      gsap.set(scenes.slice(1), { autoAlpha: 0 });
+      gsap.set(copies.slice(1), { autoAlpha: 0 });
+      copies.slice(1).forEach((c) => gsap.set(inner(c), { yPercent: reduce ? 0 : 110 }));
+
+      const tl = gsap.timeline({ defaults: { ease: 'none' } });
+      tl.addLabel('c0', 0);
+      tl.to({}, { duration: 1.4 });
+
+      for (let i = 0; i < scenes.length - 1; i++) {
+        const next = i + 1;
+        const t = 'go' + next;
+        const isClose = next === scenes.length - 1;
+
+        // Sale el texto de la escena actual
+        tl.to(copies[i], { autoAlpha: 0, y: reduce ? 0 : -24, duration: 0.3, ease: 'power2.in' });
+        if (i === 0) tl.to(film.querySelector('.scroll-cue'), { autoAlpha: 0, duration: 0.2 }, '<');
+        tl.addLabel(t);
+
+        if (isClose) {
+          // El cierre: la escena "se aleja" y resulta ser un cuadro en la pared
+          tl.to(scenes[next], { autoAlpha: 1, duration: 0.6 }, t);
+          if (!reduce) {
+            tl.fromTo(covers[next], { scale: 2.5 }, { scale: 1, duration: 2.2, ease: 'power2.inOut' }, t);
+            tl.to(covers[i], { scale: 1.06, duration: 0.6 }, t);
+          }
+        } else {
+          tl.to(scenes[next], { autoAlpha: 1, duration: 1 }, t);
+          if (!reduce) {
+            // Empuje de cámara: la escena actual avanza y se desenfoca, la nueva se asienta
+            tl.to(covers[i], { scale: 1.14, filter: 'blur(6px)', duration: 1.1, ease: 'power1.in' }, t);
+            tl.fromTo(covers[next], { scale: 1.1, filter: 'blur(4px)' }, { scale: 1, filter: 'blur(0px)', duration: 1.3, ease: 'power2.out' }, t);
+          }
+        }
+        tl.to(scenes[i], { autoAlpha: 0, duration: 0.2 }, isClose ? t + '+=0.6' : t + '+=1');
+
+        // Entra el texto de la nueva escena, línea por línea
+        const enterAt = isClose ? t + '+=1.6' : t + '+=0.7';
+        tl.to(copies[next], { autoAlpha: 1, y: 0, duration: 0.01 }, enterAt);
+        tl.to(inner(copies[next]), { yPercent: 0, duration: 0.5, stagger: 0.1, ease: 'power3.out' }, enterAt);
+        tl.addLabel('c' + next, isClose ? t + '+=1.6' : t + '+=1');
+
+        // Pausa en la escena, con un leve acercamiento
+        const hold = isClose ? 1.4 : 1;
+        if (!reduce) tl.to(covers[next], { scale: '+=0.035', duration: hold }, 'c' + next);
+        else tl.to({}, { duration: hold });
+      }
+
+      const st = ScrollTrigger.create({
+        trigger: film, start: 'top top', end: 'bottom bottom',
+        animation: tl, scrub: reduce ? true : 0.8,
+        onUpdate: (self) => setChapter(self.progress * tl.duration()),
+      });
+
+      const labels = chapterBtns.map((_, i) => tl.labels['c' + i]);
+      let active = -1;
+      function setChapter(time) {
+        let i = 0;
+        labels.forEach((l, n) => { if (time >= l - 0.35) i = n; });
+        if (i === active) return;
+        active = i;
+        film.dataset.scene = String(i);
+        chapterBtns.forEach((b, n) => {
+          b.classList.toggle('is-active', n === i);
+          if (n === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+        });
+        if (i !== 0) unlight();
+      }
+      setChapter(0);
+
+      chapterBtns.forEach((b, i) => b.addEventListener('click', () => {
+        const y = st.start + (st.end - st.start) * (labels[i] / tl.duration());
+        window.scrollTo({ top: y + 2, behavior: reduce ? 'auto' : 'smooth' });
+      }));
+
+      // ---------- 3. Paralaje leve con el cursor ----------
+      if (!touch && !reduce) {
+        const layer = film.querySelector('.film-scenes');
+        const qx = gsap.quickTo(layer, 'x', { duration: 0.9, ease: 'power3.out' });
+        const qy = gsap.quickTo(layer, 'y', { duration: 0.9, ease: 'power3.out' });
+        frame.addEventListener('pointermove', (e) => {
+          const r = frame.getBoundingClientRect();
+          qx(((e.clientX - r.left) / r.width - 0.5) * -12);
+          qy(((e.clientY - r.top) / r.height - 0.5) * -10);
+        });
+        frame.addEventListener('pointerleave', () => { qx(0); qy(0); });
+      }
+
+      window.addEventListener('load', () => ScrollTrigger.refresh());
+    })();
+  </script>
+
+  <!-- ===================================================================== -->
+  <!-- IMAGEN DEL PLATO AL PASAR POR "AÑADIR AL PEDIDO" (imágenes en /platos) -->
+  <!-- ===================================================================== -->
+  <script>
+    (() => {
+      if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+      const box = document.createElement('div');
+      box.className = 'dish-preview';
+      box.setAttribute('aria-hidden', 'true');
+      const img = document.createElement('img');
+      img.alt = '';
+      box.appendChild(img);
+      document.body.appendChild(box);
+
+      const known = {};           // id -> true (existe) | false (no existe)
+      let activeId = null;
+      const pos = { x: 0, y: 0 }, tgt = { x: 0, y: 0 };
+      let raf = 0;
+
+      function step() {
+        pos.x += (tgt.x - pos.x) * 0.18;
+        pos.y += (tgt.y - pos.y) * 0.18;
+        box.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
+        raf = (Math.abs(tgt.x - pos.x) > 0.3 || Math.abs(tgt.y - pos.y) > 0.3) ? requestAnimationFrame(step) : 0;
+      }
+      function place(e, snap) {
+        const w = box.offsetWidth;
+        // Sobre el cursor, ligeramente a la izquierda; si no entra arriba, va abajo
+        let x = e.clientX - w * 0.55, y = e.clientY - w - 20;
+        if (y < 88) y = e.clientY + 28;
+        x = Math.max(8, Math.min(innerWidth - w - 8, x));
+        tgt.x = x; tgt.y = y;
+        if (snap) { pos.x = x; pos.y = y; box.style.transform = `translate3d(${x}px, ${y}px, 0)`; }
+        if (!raf) raf = requestAnimationFrame(step);
+      }
+      function show(id, e) {
+        activeId = id;
+        place(e, !box.classList.contains('is-on'));
+        if (known[id] === false) return;
+        const src = `platos/${id}.webp`;
+        if (known[id]) { img.src = src; box.classList.add('is-on'); return; }
+        const probe = new Image();
+        probe.onload = () => { known[id] = true; if (activeId === id) { img.src = src; box.classList.add('is-on'); } };
+        probe.onerror = () => { known[id] = false; };
+        probe.src = src;
+      }
+      function hide() { activeId = null; box.classList.remove('is-on'); }
+
+      document.addEventListener('pointerover', (e) => {
+        if (e.pointerType !== 'mouse' || !e.target.closest) return;
+        const btn = e.target.closest('[data-preview]');
+        if (btn && btn.dataset.preview !== activeId) show(btn.dataset.preview, e);
+      });
+      document.addEventListener('pointerout', (e) => {
+        const btn = e.target.closest && e.target.closest('[data-preview]');
+        if (btn && !btn.contains(e.relatedTarget)) hide();
+      });
+      document.addEventListener('pointermove', (e) => { if (activeId) place(e, false); }, { passive: true });
+      addEventListener('scroll', hide, { passive: true });
+    })();
+  </script>
+
+  <!-- Íconos Lucide: un solo set, 24px y trazo 1.5 en todo el sitio -->
+  <script>
+    function refreshIcons() {
+      if (!window.lucide) return;
+      lucide.createIcons({ attrs: { width: 24, height: 24, 'stroke-width': 1.5 } });
+    }
+    // La carta y el carrito se dibujan con JS: re-pintar íconos después de cada render
+    const _renderMenu = renderMenu;
+    renderMenu = function () { _renderMenu.apply(this, arguments); refreshIcons(); };
+    const _updateCartUI = updateCartUI;
+    updateCartUI = function () { _updateCartUI.apply(this, arguments); refreshIcons(); };
+    document.addEventListener('DOMContentLoaded', refreshIcons);
+  </script>
+
+  <!-- ===================================================================== -->
+  <!-- MOTION: TEXT REVEAL, BRASA QUE SIGUE AL MOUSE Y CURSOR CON RESORTE    -->
+  <!-- ===================================================================== -->
+  <script>
+    (() => {
+      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+      // ---------- 1. Text reveal por palabra ----------
+      function splitWords(el, base, step) {
+        const walk = (node) => {
+          [...node.childNodes].forEach((child) => {
+            if (child.nodeType === Node.TEXT_NODE) {
+              const frag = document.createDocumentFragment();
+              child.textContent.split(/(\s+)/).forEach((part) => {
+                if (!part) return;
+                if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
+                const outer = document.createElement('span');
+                outer.className = 'w';
+                const inner = document.createElement('span');
+                inner.className = 'wi';
+                inner.textContent = part;
+                outer.appendChild(inner);
+                frag.appendChild(outer);
+              });
+              child.replaceWith(frag);
+            } else if (child.nodeType === Node.ELEMENT_NODE) {
+              walk(child);
+            }
+          });
+        };
+        walk(el);
+        // Retrasos no uniformes: arranca rápido y se asienta
+        el.querySelectorAll('.wi').forEach((wi, n) => {
+          wi.style.setProperty('--d', Math.round(base + Math.pow(n, 0.82) * step) + 'ms');
+        });
+      }
+
+      const hero = document.querySelector('[data-reveal="hero"]');
+      if (hero) {
+        splitWords(hero, 120, 62);
+        requestAnimationFrame(() => requestAnimationFrame(() => hero.classList.add('is-in')));
+      }
+
+      const headings = document.querySelectorAll('[data-reveal]:not([data-reveal="hero"])');
+      headings.forEach((h) => splitWords(h, 0, 45));
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-in');
+              io.unobserve(entry.target);
+            }
+          });
+        }, { rootMargin: '0px 0px -12% 0px', threshold: 0.2 });
+        headings.forEach((h) => io.observe(h));
+      } else {
+        headings.forEach((h) => h.classList.add('is-in'));
+      }
+
+      if (reduceMotion || !finePointer) return;
+
+      // ---------- 2. Brillo local en tarjetas (delegado: incluye la carta dinámica) ----------
+      document.addEventListener('pointermove', (e) => {
+        const card = e.target.closest && e.target.closest('[data-glow]');
+        if (!card) return;
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--gx', (e.clientX - r.left) + 'px');
+        card.style.setProperty('--gy', (e.clientY - r.top) + 'px');
+      }, { passive: true });
+
+      // ---------- 3. Brasa en el hero + cursor anillo, ambos con resorte ----------
+      const ring = document.createElement('div');
+      ring.className = 'cursor-ring';
+      ring.setAttribute('aria-hidden', 'true');
+      ring.appendChild(document.createElement('span'));
+      document.body.appendChild(ring);
+
+      const emberSection = document.querySelector('[data-ember]');
+      const ember = emberSection && emberSection.querySelector('.ember-follow');
+
+      const target = { x: innerWidth / 2, y: innerHeight / 2 };
+      const ringPos = { ...target };
+      const emberPos = { x: 0, y: 0 };
+      const emberTarget = { x: 0, y: 0 };
+      let running = false;
+
+      const INTERACTIVE = 'a, button, input, select, textarea, label, [onclick]';
+      const DARK = '#inicio, .bg-brand-charcoal, .bg-brand-wood, .bg-brand-terracotta, #ubicacion, #mobile-floating-bar';
+
+      function tick() {
+        // Interpolación tipo resorte: el anillo sigue rápido, la brasa con más inercia
+        ringPos.x += (target.x - ringPos.x) * 0.22;
+        ringPos.y += (target.y - ringPos.y) * 0.22;
+        ring.style.transform = `translate3d(${ringPos.x}px, ${ringPos.y}px, 0)`;
+
+        if (ember) {
+          emberPos.x += (emberTarget.x - emberPos.x) * 0.08;
+          emberPos.y += (emberTarget.y - emberPos.y) * 0.08;
+          ember.style.transform = `translate3d(${emberPos.x}px, ${emberPos.y}px, 0)`;
+        }
+
+        const settled =
+          Math.abs(target.x - ringPos.x) < 0.1 && Math.abs(target.y - ringPos.y) < 0.1 &&
+          (!ember || (Math.abs(emberTarget.x - emberPos.x) < 0.1 && Math.abs(emberTarget.y - emberPos.y) < 0.1));
+        if (settled) { running = false; return; }
+        requestAnimationFrame(tick);
+      }
+      const kick = () => { if (!running) { running = true; requestAnimationFrame(tick); } };
+
+      document.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        target.x = e.clientX;
+        target.y = e.clientY;
+        ring.classList.add('is-on');
+
+        if (ember) {
+          const r = emberSection.getBoundingClientRect();
+          const inside = e.clientY >= r.top && e.clientY <= r.bottom;
+          ember.classList.toggle('is-on', inside);
+          if (inside) {
+            emberTarget.x = e.clientX - r.left;
+            emberTarget.y = e.clientY - r.top;
+            if (!ember.dataset.placed) { emberPos.x = emberTarget.x; emberPos.y = emberTarget.y; ember.dataset.placed = '1'; }
+          }
+        }
+        kick();
+      }, { passive: true });
+
+      document.addEventListener('pointerover', (e) => {
+        if (!e.target.closest) return;
+        ring.classList.toggle('is-hover', !!e.target.closest(INTERACTIVE));
+        ring.classList.toggle('on-dark', !!e.target.closest(DARK));
+      });
+      document.addEventListener('pointerdown', () => ring.classList.add('is-down'));
+      document.addEventListener('pointerup', () => ring.classList.remove('is-down'));
+      document.documentElement.addEventListener('mouseleave', () => {
+        ring.classList.remove('is-on');
+        if (ember) ember.classList.remove('is-on');
+      });
+    })();
+  </script>
+  <script src="caja.js" defer></script>
+  <script src="pollo360.js" defer></script>
+  <script src="reveal-box.js"></script>
+</body>
+</html>
